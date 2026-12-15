@@ -1,0 +1,19 @@
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_openai import ChatOpenAI
+
+
+class AgentVars:
+    api_key:str
+    provider:str
+    base_url:str
+    status:str
+    model:str
+    chat_client:ChatOpenAI | ChatGoogleGenerativeAI
+
+    def __init__(self , api_key:str , provider:str , base_url:str , model:str):
+        self.api_key = api_key
+        self.provider = provider
+        self.base_url = base_url
+        self.model = model
+        self.status = "running"
+

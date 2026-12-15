@@ -1,0 +1,24 @@
+from fastapi import FastAPI
+
+from AgentLogic.AgentVars import AgentVars
+from AgentLogic.agent import Agent
+
+
+data = AgentVars( #this is solution just for the early stage of development later it will be replaced with proper persistence handler
+    api_key="none",
+    provider="openai compactible",
+    base_url="http://127.0.0.1:9931",
+    model="gemma-4-E2B-it-Q4_K_S.gguf"
+)
+agent = Agent(data= data)
+app = FastAPI()
+
+
+@app.get("/v1/health")
+async def status():
+    return  agent.get_status()
+
+
+@app.get("/v1/simple_prompt")
+async def simple_prompt(prompt:str):
+    return agent.simple_prompt(prompt)
