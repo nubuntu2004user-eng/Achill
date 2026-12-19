@@ -43,13 +43,21 @@ class Agent:
                 checkpointer=  checkpointer)
 
             config = {"configurable": {"thread_id": session_id}}
-            result = agent.invoke(
-                input = {"messages": [{"role": "user", "content": prompt}]},
-                config=config
-            )
-            return result
+            for chunk in agent.stream(
+                    {"messages": [{"role": "user", "content": prompt}]},
+                    config=config,
+                    stream_mode="messages",
+                    version="v2",
+            ):
+                if chunk["type"] == "messages":
+                    token, metadata = chunk["data"]
+                    if token.text:
+                        yield token.text
 
-
+    def delete_thread(self , session_id:int):
+        with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
+            checkpointer.delete_thread(str(session_id))
+        return f"Successfully deleted thread {session_id}"
 
     def list_sessions(self):
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:

@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi.responses import StreamingResponse
 
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.agent import Agent
@@ -25,9 +26,16 @@ async def simple_prompt(prompt:str):
 
 @app.post("/v1/sessions")
 async def start_new_session(session_id:int , prompt:str):
-    return agent.prompt_agent(session_id, prompt)
+    return StreamingResponse(
+        agent.prompt_agent(session_id, prompt),
+        media_type="text/plain"
+    )
 
 
 @app.get("/v1/sessions")
 async def list_sessions():
     return agent.list_sessions()
+
+@app.delete("/v1/sessions")
+async def delete_session(session_id:int):
+    return agent.delete_thread(session_id)
