@@ -1,7 +1,8 @@
 import json
+import pathlib
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware
+from langchain.agents.middleware import HumanInTheLoopMiddleware, ShellToolMiddleware
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -48,12 +49,13 @@ class Agent:
             agent = create_agent(
                 self.data.chat_client,
                 tools= tools ,
-                middleware=[HumanInTheLoopMiddleware(
+                middleware=[ShellToolMiddleware(workspace_root= pathlib.Path.home()) ,HumanInTheLoopMiddleware(
                     interrupt_on={
                         "list_directory": self.data.interrupt_fs_read,
                         "get_home_dir":self.data.interrupt_fs_read,
                         "find_file":self.data.interrupt_fs_read,
-                        "write_file":self.data.interrupt_fs_write
+                        "write_file":self.data.interrupt_fs_write,
+                        "shell":self.data.interrupt_shell
                     }
                 )],
                 checkpointer=  checkpointer)
