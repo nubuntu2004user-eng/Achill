@@ -1,17 +1,17 @@
+import json
+import os
+
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 
 from AgentLogic.AgentVars import AgentVars
+from AgentLogic.ConfigPersistence import load_config, write_config
 from AgentLogic.agent import Agent
 
+root_dir = os.path.dirname(os.path.abspath(__file__)) + "/"
 
-data = AgentVars( #this is solution just for the early stage of development later it will be replaced with proper persistence handler
-    api_key="none",
-    provider="openai compactible",
-    base_url="http://127.0.0.1:9931",
-    model="gemma-4-E2B-it-Q4_K_S.gguf"
-)
-agent = Agent(data= data)
+agent_data = load_config(root_dir)
+agent = Agent(data= agent_data)
 app = FastAPI()
 
 
@@ -39,3 +39,25 @@ async def list_sessions():
 @app.delete("/v1/sessions")
 async def delete_session(session_id:int):
     return agent.delete_thread(session_id)
+
+@app.get("/v1/config")
+async def get_config():
+    return agent_data
+
+@app.post("/v1/config")
+async def change_config(key:str , value:str):
+    if key == "api_key":
+        agent_data.api_key = value
+    elif key == "model":
+        agent_data.model = value
+    elif key == "provider":
+        agent_data.provider = value
+    elif key == "base_url":
+        agent_data.base_url = value
+    else: return "Wrong key"
+    return f"Changed {key} to {value}"
+
+@app.post("/v1/save_config")
+async def save_config():
+    write_config(root_dir , agent_data)
+    return "Persisted changes to disk"
