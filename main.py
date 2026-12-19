@@ -22,3 +22,11 @@ async def status():
 @app.get("/v1/simple_prompt")
 async def simple_prompt(prompt:str):
     return agent.simple_prompt(prompt)
+
+@app.post("/v1/sessions")
+async def start_new_session():
+    return
+
+@app.get("/v1/sessions")
+async def list_sessions():
+    return agent.list_sessions()

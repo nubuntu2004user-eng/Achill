@@ -1,5 +1,6 @@
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
+from langgraph.checkpoint.sqlite import SqliteSaver
 
 from AgentLogic.AgentVars import AgentVars
 
@@ -32,3 +33,7 @@ class Agent:
     def simple_prompt(self , prompt:str):
         result = self.data.chat_client.invoke(input=prompt)
         return result.content
+
+    def list_sessions(self):
+
+        return
