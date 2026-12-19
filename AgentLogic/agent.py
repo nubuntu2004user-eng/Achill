@@ -58,25 +58,44 @@ class Agent:
                 )],
                 checkpointer=  checkpointer)
 
-            config = {"configurable": {"thread_id": session_id}}
+            config = {"configurable": {"thread_id": str(session_id)}}
             for chunk in agent.stream(
                     chat_messages,
                     config=config,
-                    stream_mode=["messages" , "updates"],
+                    stream_mode=["messages", "updates", "custom"],
                     version="v2",
             ):
                 if chunk["type"] == "messages":
                     token, metadata = chunk["data"]
                     if metadata.get("langgraph_node") == "model" and token.text:
-                        yield _sse("token", {"text":token.text})
-                elif chunk["type"] == "updates" and "__interrupt__" in chunk["data"]:
-                    for interrupt in chunk["data"]["__interrupt__"]:
-                        yield _sse("interrupt",{
-                            "interrupt_id": interrupt.id,
-                            "action_requests":interrupt.value["action_requests"],
-                            "review_configs":interrupt.value["review_configs"]
-                        })
-            yield _sse("done" , {})
+                        yield _sse("token", {"text": token.text})
+                elif chunk["type"] == "updates":
+                    data = chunk["data"]
+                    if "model" in data and data["model"]:
+                        for msg in data["model"].get("messages", []):
+                            for tc in getattr(msg, "tool_calls", []):
+                                yield _sse("tool_call", {
+                                    "id": tc["id"],
+                                    "name": tc["name"],
+                                    "args": tc["args"],
+                                })
+                    if "tools" in data and data["tools"]:
+                        for msg in data["tools"].get("messages", []):
+                            yield _sse("tool_result", {
+                                "id": msg.tool_call_id,
+                                "name": msg.name,
+                                "content": msg.content,
+                            })
+                    if "__interrupt__" in data:
+                        for interrupt in data["__interrupt__"]:
+                            yield _sse("interrupt", {
+                                "interrupt_id": interrupt.id,
+                                "action_requests": interrupt.value["action_requests"],
+                                "review_configs": interrupt.value["review_configs"],
+                            })
+                elif chunk["type"] == "custom":
+                    yield _sse("tool_progress", chunk["data"])
+            yield _sse("done", {})
     def prompt_agent(self , session_id:int , prompt:str):
         return self._stream_agent(
             session_id,
