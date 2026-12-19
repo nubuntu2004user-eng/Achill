@@ -1,5 +1,6 @@
 import os
 
+from google.genai._gaos.types.agents import agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 
@@ -12,6 +13,7 @@ class AgentVars:
     model:str
     chat_client:ChatOpenAI | ChatGoogleGenerativeAI
     root_dir = os.path.dirname(os.path.abspath(__file__))[:-10]
+    db_location = root_dir + "data/Achill.db"
     def __init__(self , api_key:str , provider:str , base_url:str , model:str):
         self.api_key = api_key
         self.provider = provider

@@ -1,14 +1,14 @@
+from langchain.agents import create_agent
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
-
+from langchain_core.utils.uuid import uuid7
 from AgentLogic.AgentVars import AgentVars
 
 
 class Agent:
 
     data:AgentVars
-
     def __init__(self, data:AgentVars):
         self.data = data
         self.create_chat()
@@ -30,10 +30,28 @@ class Agent:
                 base_url=self.data.base_url
             )
         return "failed to create chat instance"
+
     def simple_prompt(self , prompt:str):
         result = self.data.chat_client.invoke(input=prompt)
         return result.content
 
-    def list_sessions(self):
+    def prompt_agent(self , session_id:int , prompt:str):
+        self.create_chat()
+        with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
+            agent = create_agent(
+                self.data.chat_client,
+                checkpointer=  checkpointer)
 
-        return
+            config = {"configurable": {"thread_id": session_id}}
+            result = agent.invoke(
+                input = {"messages": [{"role": "user", "content": prompt}]},
+                config=config
+            )
+            return result
+
+
+
+    def list_sessions(self):
+        with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
+            result = list(checkpointer.list(None))
+        return result

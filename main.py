@@ -24,8 +24,9 @@ async def simple_prompt(prompt:str):
     return agent.simple_prompt(prompt)
 
 @app.post("/v1/sessions")
-async def start_new_session():
-    return
+async def start_new_session(session_id:int , prompt:str):
+    return agent.prompt_agent(session_id, prompt)
+
 
 @app.get("/v1/sessions")
 async def list_sessions():
