@@ -1,10 +1,17 @@
+import json
+
 from langchain.agents import create_agent
+from langchain.agents.middleware import HumanInTheLoopMiddleware
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
-from langchain_core.utils.uuid import uuid7
 from AgentLogic.AgentVars import AgentVars
+from AgentLogic.tools import list_directory, get_home_dir, find_file, write_file
+from langgraph.types import Command
 
+
+def _sse(event:str , data:dict) -> str:
+    return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
 class Agent:
 
@@ -34,25 +41,52 @@ class Agent:
     def simple_prompt(self , prompt:str):
         result = self.data.chat_client.invoke(input=prompt)
         return result.content
-
-    def prompt_agent(self , session_id:int , prompt:str):
+    def _stream_agent(self, session_id:int, chat_messages):
+        tools = [list_directory , get_home_dir , find_file , write_file]
         self.create_chat()
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
             agent = create_agent(
                 self.data.chat_client,
+                tools= tools ,
+                middleware=[HumanInTheLoopMiddleware(
+                    interrupt_on={
+                        "list_directory": self.data.interrupt_fs_read,
+                        "get_home_dir":self.data.interrupt_fs_read,
+                        "find_file":self.data.interrupt_fs_read,
+                        "write_file":self.data.interrupt_fs_write
+                    }
+                )],
                 checkpointer=  checkpointer)
 
             config = {"configurable": {"thread_id": session_id}}
             for chunk in agent.stream(
-                    {"messages": [{"role": "user", "content": prompt}]},
+                    chat_messages,
                     config=config,
-                    stream_mode="messages",
+                    stream_mode=["messages" , "updates"],
                     version="v2",
             ):
                 if chunk["type"] == "messages":
                     token, metadata = chunk["data"]
-                    if token.text:
-                        yield token.text
+                    if metadata.get("langgraph_node") == "model" and token.text:
+                        yield _sse("token", {"text":token.text})
+                elif chunk["type"] == "updates" and "__interrupt__" in chunk["data"]:
+                    for interrupt in chunk["data"]["__interrupt__"]:
+                        yield _sse("interrupt",{
+                            "interrupt_id": interrupt.id,
+                            "action_requests":interrupt.value["action_requests"],
+                            "review_configs":interrupt.value["review_configs"]
+                        })
+            yield _sse("done" , {})
+    def prompt_agent(self , session_id:int , prompt:str):
+        return self._stream_agent(
+            session_id,
+            {"messages":[{"role":"user" , "content":prompt}]}
+        )
+    def resume_agent(self , session_id:int , decisions: list[dict]):
+        return self._stream_agent(
+            session_id,
+            Command(resume={"decisions":decisions})
+        )
 
     def delete_thread(self , session_id:int):
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:

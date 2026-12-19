@@ -11,6 +11,9 @@ class AgentVars:
     chat_client:ChatOpenAI | ChatGoogleGenerativeAI
     root_dir = os.path.dirname(os.path.abspath(__file__))[:-10]
     db_location = root_dir + "data/Achill.db"
+    interrupt_fs_read:bool
+    interrupt_fs_write:bool
+    interrupt_shell:bool
 
     def __init__(self , api_key:str , provider:str , base_url:str , model:str):
         self.api_key = api_key
@@ -18,6 +21,9 @@ class AgentVars:
         self.base_url = base_url
         self.model = model
         self.status = "running"
+        self.interrupt_shell = True
+        self.interrupt_fs_write = True
+        self.interrupt_fs_read = False
 
     def to_dict(self):
         return {"api_key":self.api_key,

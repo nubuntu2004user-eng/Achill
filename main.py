@@ -3,6 +3,7 @@ import os
 
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.ConfigPersistence import load_config, write_config
@@ -15,6 +16,8 @@ agent = Agent(data= agent_data)
 app = FastAPI()
 
 
+class ResumeRequest(BaseModel):
+    decisions: list[dict]
 @app.get("/v1/health")
 async def status():
     return  agent.get_status()
@@ -28,7 +31,13 @@ async def simple_prompt(prompt:str):
 async def start_new_session(session_id:int , prompt:str):
     return StreamingResponse(
         agent.prompt_agent(session_id, prompt),
-        media_type="text/plain"
+        media_type="text/event-stream"
+    )
+@app.post("/v1/sessions/{session_id}/resume")
+async def resume_session(session_id:int  , body: ResumeRequest):
+    return StreamingResponse(
+        agent.resume_agent(session_id , body.decisions),
+        media_type="text/event-stream"
     )
 
 
@@ -54,6 +63,12 @@ async def change_config(key:str , value:str):
         agent_data.provider = value
     elif key == "base_url":
         agent_data.base_url = value
+    elif key == "interrupt_fs_read":
+        agent_data.interrupt_fs_read = value.lower() == "true"
+    elif key == "interrupt_fs_write":
+        agent_data.interrupt_fs_write = value.lower() == "true"
+    elif key == "interrupt_shell":
+        agent_data.interrupt_shell = value.lower() == "true"
     else: return "Wrong key"
     return f"Changed {key} to {value}"
 

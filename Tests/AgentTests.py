@@ -5,6 +5,7 @@ from pathlib import Path
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.ConfigPersistence import load_config, write_config
 from AgentLogic.agent import Agent
+from AgentLogic.tools import find_file, get_home_dir
 
 
 class AgentTests(unittest.TestCase):
