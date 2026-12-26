@@ -15,6 +15,19 @@ from langgraph.types import Command
 def _sse(event:str , data:dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
+
+def add_to_kb(kb:str, doc_name:str, doc_content:str):
+    try:
+        with open(kb + doc_name , "w") as file:
+            file.write(doc_content)
+            reembed()
+            return "Successfully wrote to kb"
+    except Exception as e:
+        return f"Failed writing to kb: {e}"
+
+def reembed():
+    print()
+
 class Agent:
 
     data:AgentVars

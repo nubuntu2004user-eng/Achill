@@ -5,6 +5,7 @@ from ddgs import DDGS
 import requests
 from langchain_core.tools import tool
 from pypdf import PdfReader
+from main import root_dir
 
 
 @tool
@@ -83,3 +84,14 @@ def read_pdf_text(file:Path) -> str:
         return result
     except Exception as e:
         return f"Failed at reading the file: {e}"
+@tool
+def add_to_knowledge_base(file_name:str , file_content:str):
+    """Use this tool to add content to the knowledge base it will be stored as plain text and then reembedded into vector db and be available on next kb query"""
+    try:
+        with open(root_dir + "kb_docs/agent_made/" + file_name , "w") as file:
+            if file:
+                return f"File with this name already exists use overwrite tool to replace it or call this tool again with different file_name"
+            file.write(file_content)
+            return "Successfully added to kb"
+    except Exception as e:
+        return f"Failed to add to knowledge base: {e}"
