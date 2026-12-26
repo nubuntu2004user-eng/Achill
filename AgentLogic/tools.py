@@ -1,6 +1,8 @@
 import pathlib
 from pathlib import Path
-
+from bs4 import BeautifulSoup
+from ddgs import DDGS
+import requests
 from langchain_core.tools import tool
 
 
@@ -37,3 +39,24 @@ def write_file(file:Path , content:str):
         return "Wrote to file successfully"
     except Exception as e:
         return f"Error: {e}"
+
+@tool
+def search_web(query:str , max_results:int=5):
+    """Use this tool to find URL's from internet that match your query use this tool when you need information that is not in your knowledge base note it will use a search engine so you need to structure query in an according way if no information is found try retrieving this information at least 5 more times with different queries before giving """
+    try:
+        result = DDGS(timeout=15).text(query=query , max_results=max_results , backend="auto")
+        return result
+    except Exception as e:
+        return f"Failed to make request to this query: {e}"
+@tool
+def visit_url(url:str)-> str:
+    """Use this to visit URLs you found by calling search_web tool"""
+    try:
+        response = requests.get(url=url , timeout = 10 )
+        response.raise_for_status()
+        soup = BeautifulSoup(response.text , "html.parser")
+        return soup.get_text(strip=True)
+    except requests.exceptions.HTTPError as e:
+        return f"The following HTTP error occurred: {e}"
+    except requests.exceptions.RequestException as e:
+        return f"The following request error occurred: {e}"

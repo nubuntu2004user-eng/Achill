@@ -7,7 +7,7 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
 from AgentLogic.AgentVars import AgentVars
-from AgentLogic.tools import list_directory, get_home_dir, find_file, write_file
+from AgentLogic.tools import list_directory, get_home_dir, find_file, write_file, search_web, visit_url
 from langgraph.types import Command
 
 
@@ -43,7 +43,7 @@ class Agent:
         result = self.data.chat_client.invoke(input=prompt)
         return result.content
     def _stream_agent(self, session_id:int, chat_messages):
-        tools = [list_directory , get_home_dir , find_file , write_file]
+        tools = [list_directory , get_home_dir , find_file , write_file , search_web , visit_url]
         self.create_chat()
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
             agent = create_agent(
@@ -55,7 +55,9 @@ class Agent:
                         "get_home_dir":self.data.interrupt_fs_read,
                         "find_file":self.data.interrupt_fs_read,
                         "write_file":self.data.interrupt_fs_write,
-                        "shell":self.data.interrupt_shell
+                        "shell":self.data.interrupt_shell,
+                        "search_web": False,
+                        "visit_url":False
                     }
                 )],
                 checkpointer=  checkpointer)
