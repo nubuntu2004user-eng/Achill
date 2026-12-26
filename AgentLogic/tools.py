@@ -4,6 +4,7 @@ from bs4 import BeautifulSoup
 from ddgs import DDGS
 import requests
 from langchain_core.tools import tool
+from pypdf import PdfReader
 
 
 @tool
@@ -60,3 +61,25 @@ def visit_url(url:str)-> str:
         return f"The following HTTP error occurred: {e}"
     except requests.exceptions.RequestException as e:
         return f"The following request error occurred: {e}"
+
+@tool
+def read_file_text(file:Path) -> str:
+    """USe this tool to read text contents of the file"""
+    try:
+        with open(file , "r") as f:
+            data = f.readlines()
+            return " ".join(data)
+    except Exception as e:
+        return f"Failed at reading the file: {e}"
+
+@tool
+def read_pdf_text(file:Path) -> str:
+    """Use this tool to read PDF files"""
+    try:
+        reader = PdfReader(file)
+        result = ""
+        for i in reader.pages:
+            result += i.extract_text()
+        return result
+    except Exception as e:
+        return f"Failed at reading the file: {e}"
