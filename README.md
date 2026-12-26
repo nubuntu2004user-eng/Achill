@@ -76,14 +76,14 @@ Create `data/config.json`:
 ```json
 {
   "api_key": "none",
-  "provider": "openai compactible",
+  "provider": "openai compatible",
   "base_url": "http://127.0.0.1:9931",
   "model": "gemma-4-E2B-it-Q4_K_S.gguf"
 }
 ```
 
 Supported `provider` values in `AgentLogic/agent.py`:
-- `"openai compactible"` (uses `base_url`, `api_key`, and `model`)
+- `"openai compatible"` (uses `base_url`, `api_key`, and `model`)
 - `"openai"` (uses `api_key` and `model`)
 - `"gemini"` (uses `api_key` and `model`)
 

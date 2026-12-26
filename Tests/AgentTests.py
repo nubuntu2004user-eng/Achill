@@ -13,7 +13,7 @@ class AgentTests(unittest.TestCase):
     def setUp(self) -> None:
         data = AgentVars(
             api_key="none",
-            provider="openai compactible",
+            provider="openai compatible",
             base_url="http://127.0.0.1:9931",
             model="gemma-4-E2B-it-Q4_K_S.gguf"
         )

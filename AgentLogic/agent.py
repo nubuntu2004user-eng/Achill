@@ -32,12 +32,14 @@ class Agent:
         if self.data.provider == "openai":
             self.data.chat_client = ChatOpenAI(model=self.data.model , api_key=self.data.api_key)
             return "successfully created openai chat instance "
-        if self.data.provider == "openai compactible":
+        if self.data.provider == "openai compatible":
             self.data.chat_client = ChatOpenAI(
                 model=self.data.model,
                 api_key=self.data.api_key,
                 base_url=self.data.base_url
             )
+            return "successfully created openai chat instance "
+
         return "failed to create chat instance"
 
     def simple_prompt(self , prompt:str):
