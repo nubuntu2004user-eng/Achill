@@ -1,3 +1,4 @@
+import os
 import pathlib
 from pathlib import Path
 from bs4 import BeautifulSoup
@@ -5,7 +6,9 @@ from ddgs import DDGS
 import requests
 from langchain_core.tools import tool
 from pypdf import PdfReader
-from main import root_dir
+
+from AgentLogic.ConfigPersistence import load_config
+from AgentLogic.RAG import embed
 
 
 @tool
@@ -86,12 +89,12 @@ def read_pdf_text(file:Path) -> str:
         return f"Failed at reading the file: {e}"
 @tool
 def add_to_knowledge_base(file_name:str , file_content:str):
-    """Use this tool to add content to the knowledge base it will be stored as plain text and then reembedded into vector db and be available on next kb query"""
+    """Use this tool to add content to the knowledge base it will be stored as Markdown and then reembedded into vector db and be available on next kb query eg query filename = "my_kb_addition" content="Hello world" important file extension will be added by the tool itself so filename="my_kb_addition.md" will produce a double extension wile  """
     try:
-        with open(root_dir + "kb_docs/agent_made/" + file_name , "w") as file:
-            if file:
-                return f"File with this name already exists use overwrite tool to replace it or call this tool again with different file_name"
-            file.write(file_content)
-            return "Successfully added to kb"
+        root_dir = os.path.dirname(os.path.abspath(__file__))[:-10]
+        with open(root_dir + "kb_docs/agent_made/" + Path(file_name).name.removesuffix(".md") + ".md", "w") as file:            file.write(file_content)
+        data = load_config(root_dir=root_dir)
+        embed(data)
+        return "Successfully added to kb"
     except Exception as e:
         return f"Failed to add to knowledge base: {e}"

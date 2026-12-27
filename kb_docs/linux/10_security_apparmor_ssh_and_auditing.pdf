@@ -1,0 +1,211 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3733 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 10: Security, AppArmor, SSH & Auditing) Tj
+/F2 16 Tf 1 0 0 1 50 742 Tm (Linux Security, AppArmor, SSH Hardening, Encryption, and Auditing \(Ubuntu\)) Tj
+/F2 13 Tf 1 0 0 1 50 700 Tm (1. Ubuntu Defense-in-Depth Security Architecture) Tj
+/F1 10 Tf 1 0 0 1 50 674 Tm (Ubuntu ships several active security boundaries enabled out of the box without) Tj
+/F1 10 Tf 1 0 0 1 50 660 Tm (requiring manual configuration:) Tj
+/F1 10 Tf 1 0 0 1 60 638 Tm (* Locked root password by default: Prevents direct password brute-force against UID) Tj
+/F1 10 Tf 1 0 0 1 60 624 Tm (  0; administrative actions are audited via sudo and Polkit in /var/log/auth.log and) Tj
+/F1 10 Tf 1 0 0 1 60 610 Tm (  systemd journal.) Tj
+/F1 10 Tf 1 0 0 1 60 596 Tm (* AppArmor Mandatory Access Control \(MAC\): Confines high-risk system daemons,) Tj
+/F1 10 Tf 1 0 0 1 60 582 Tm (  network-facing binaries, and Snap packages by file path regardless of UNIX UID) Tj
+/F1 10 Tf 1 0 0 1 60 568 Tm (  permissions.) Tj
+/F1 10 Tf 1 0 0 1 60 554 Tm (* Unattended security updates \(unattended-upgrades\): Automatically downloads and) Tj
+/F1 10 Tf 1 0 0 1 60 540 Tm (  applies patches from <release>-security every day.) Tj
+/F1 10 Tf 1 0 0 1 60 526 Tm (* Kernel hardening: ASLR \(Address Space Layout Randomization\), unprivileged userns) Tj
+/F1 10 Tf 1 0 0 1 60 512 Tm (  restrictions via AppArmor \(kernel.apparmor_restrict_unprivileged_userns=1 on) Tj
+/F1 10 Tf 1 0 0 1 60 498 Tm (  Ubuntu 24.04+\), dmesg_restrict, and protected symlinks/hardlinks in /tmp.) Tj
+/F2 13 Tf 1 0 0 1 50 470 Tm (2. AppArmor Mandatory Access Control \(MAC\)) Tj
+/F1 10 Tf 1 0 0 1 50 444 Tm (Unlike SELinux \(which labels every inode with extended attributes on RHEL/Fedora\),) Tj
+/F1 10 Tf 1 0 0 1 50 430 Tm (Ubuntu uses AppArmor, which confines programs via human-readable path-based profiles) Tj
+/F1 10 Tf 1 0 0 1 50 416 Tm (stored in /etc/apparmor.d/.) Tj
+/F2 11 Tf 1 0 0 1 50 394 Tm (Profile Modes) Tj
+/F1 10 Tf 1 0 0 1 60 370 Tm (* Enforce mode: Actively blocks any file, capability, network socket, or signal) Tj
+/F1 10 Tf 1 0 0 1 60 356 Tm (  operation not permitted by the profile and logs apparmor="DENIED" audit events.) Tj
+/F1 10 Tf 1 0 0 1 60 342 Tm (* Complain mode: Allows disallowed operations to succeed while logging) Tj
+/F1 10 Tf 1 0 0 1 60 328 Tm (  apparmor="ALLOWED" events \(ideal for debugging whether AppArmor is breaking an) Tj
+/F1 10 Tf 1 0 0 1 60 314 Tm (  application without turning AppArmor off globally\).) Tj
+/F1 10 Tf 1 0 0 1 60 300 Tm (* Unconfined: Binary runs subject only to standard UNIX permissions.) Tj
+/F2 11 Tf 1 0 0 1 50 278 Tm (Inspecting and Debugging AppArmor) Tj
+/F3 9 Tf 1 0 0 1 64 248 Tm (# View loaded AppArmor profiles grouped by enforce, complain, and confined ) Tj
+/F3 9 Tf 1 0 0 1 64 235 Tm (PIDs) Tj
+/F3 9 Tf 1 0 0 1 64 222 Tm (sudo aa-status) Tj
+/F3 9 Tf 1 0 0 1 64 196 Tm (# Search kernel/audit logs for recent AppArmor denials \(CRITICAL step when a ) Tj
+/F3 9 Tf 1 0 0 1 64 183 Tm (daemon gets Permission denied) Tj
+/F3 9 Tf 1 0 0 1 64 170 Tm (# even though ls -l UNIX file permissions and ownership look 100% valid!\)) Tj
+/F3 9 Tf 1 0 0 1 64 157 Tm (sudo journalctl -k -b | grep -i apparmor) Tj
+/F3 9 Tf 1 0 0 1 64 144 Tm (sudo grep -i 'apparmor="DENIED"' /var/log/syslog /var/log/kern.log 2>/dev/null) Tj
+/F3 9 Tf 1 0 0 1 64 118 Tm (# Switch a profile between complain mode and enforce mode \(requires ) Tj
+/F3 9 Tf 1 0 0 1 64 105 Tm (apparmor-utils package\)) Tj
+/F3 9 Tf 1 0 0 1 64 92 Tm (sudo aa-complain /etc/apparmor.d/usr.sbin.mysqld) Tj
+/F3 9 Tf 1 0 0 1 64 79 Tm (sudo aa-enforce /etc/apparmor.d/usr.sbin.mysqld) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 1 of 4) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3064 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 10: Security, AppArmor, SSH & Auditing) Tj
+/F3 9 Tf 1 0 0 1 64 742 Tm (# Reload a single edited profile into the kernel without restarting the system) Tj
+/F3 9 Tf 1 0 0 1 64 729 Tm (sudo apparmor_parser -r /etc/apparmor.d/<profile-file>) Tj
+/F3 9 Tf 1 0 0 1 64 703 Tm (# Disable a specific profile cleanly via /etc/apparmor.d/disable/ symlink) Tj
+/F3 9 Tf 1 0 0 1 64 690 Tm (sudo ln -s /etc/apparmor.d/<profile-file> /etc/apparmor.d/disable/) Tj
+/F3 9 Tf 1 0 0 1 64 677 Tm (sudo apparmor_parser -R /etc/apparmor.d/<profile-file>) Tj
+/F2 11 Tf 1 0 0 1 50 650 Tm (Ubuntu 24.04+ Unprivileged User Namespace Restriction) Tj
+/F1 10 Tf 1 0 0 1 50 626 Tm (Ubuntu 24.04+ restricts unprivileged user namespaces by default \(sysctl) Tj
+/F1 10 Tf 1 0 0 1 50 612 Tm (kernel.apparmor_restrict_unprivileged_userns\) to block a major class of Linux kernel) Tj
+/F1 10 Tf 1 0 0 1 50 598 Tm (privilege-escalation exploits. If a third-party AppImage or custom Electron/Chromium) Tj
+/F1 10 Tf 1 0 0 1 50 584 Tm (sandbox binary downloaded outside APT fails to launch with a sandbox namespace error,) Tj
+/F1 10 Tf 1 0 0 1 50 570 Tm (grant it a targeted AppArmor profile under /etc/apparmor.d/ with userns, permission) Tj
+/F1 10 Tf 1 0 0 1 50 556 Tm (rather than disabling kernel protections system-wide.) Tj
+/F2 13 Tf 1 0 0 1 50 528 Tm (3. OpenSSH Hardening and Key Management) Tj
+/F1 10 Tf 1 0 0 1 50 502 Tm (When openssh-server is installed to allow remote administration, apply drop-in) Tj
+/F1 10 Tf 1 0 0 1 50 488 Tm (hardening inside /etc/ssh/sshd_config.d/50-hardening.conf instead of modifying the) Tj
+/F1 10 Tf 1 0 0 1 50 474 Tm (vendor /etc/ssh/sshd_config.) Tj
+/F2 11 Tf 1 0 0 1 50 452 Tm (Recommended SSH Client Key Workflow) Tj
+/F3 9 Tf 1 0 0 1 64 422 Tm (# Generate modern Ed25519 keypair with passphrase protection) Tj
+/F3 9 Tf 1 0 0 1 64 409 Tm (ssh-keygen -t ed25519 -a 64 -C "admin@achilles") Tj
+/F3 9 Tf 1 0 0 1 64 383 Tm (# Copy public key securely to remote server) Tj
+/F3 9 Tf 1 0 0 1 64 370 Tm (ssh-copy-id -i ~/.ssh/id_ed25519.pub user@192.168.1.50) Tj
+/F2 11 Tf 1 0 0 1 50 343 Tm (Recommended Server Drop-In \(/etc/ssh/sshd_config.d/50-hardening.conf\)) Tj
+/F1 10 Tf 1 0 0 1 50 319 Tm (Before disabling password authentication, always verify public-key login succeeds in a) Tj
+/F1 10 Tf 1 0 0 1 50 305 Tm (second terminal session so you do not lock yourself out!) Tj
+/F3 9 Tf 1 0 0 1 64 277 Tm (PermitRootLogin no) Tj
+/F3 9 Tf 1 0 0 1 64 264 Tm (PasswordAuthentication no) Tj
+/F3 9 Tf 1 0 0 1 64 251 Tm (KbdInteractiveAuthentication no) Tj
+/F3 9 Tf 1 0 0 1 64 238 Tm (PubkeyAuthentication yes) Tj
+/F3 9 Tf 1 0 0 1 64 225 Tm (MaxAuthTries 3) Tj
+/F3 9 Tf 1 0 0 1 64 212 Tm (X11Forwarding no) Tj
+/F3 9 Tf 1 0 0 1 64 199 Tm (AllowTcpForwarding local) Tj
+/F1 10 Tf 1 0 0 1 50 172 Tm (Validate configuration syntax before reloading ssh:) Tj
+/F3 9 Tf 1 0 0 1 64 144 Tm (sudo sshd -t) Tj
+/F3 9 Tf 1 0 0 1 64 131 Tm (sudo systemctl reload ssh.service) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 2 of 4) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 3064 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 10: Security, AppArmor, SSH & Auditing) Tj
+/F2 13 Tf 1 0 0 1 50 742 Tm (4. Automatic Security Patching \(unattended-upgrades\)) Tj
+/F1 10 Tf 1 0 0 1 50 716 Tm (Ubuntu's unattended-upgrades service automatically installs packages from the) Tj
+/F1 10 Tf 1 0 0 1 50 702 Tm (-security pocket.) Tj
+/F3 9 Tf 1 0 0 1 64 674 Tm (# Verify timer and service health) Tj
+/F3 9 Tf 1 0 0 1 64 661 Tm (systemctl status apt-daily.timer apt-daily-upgrade.timer ) Tj
+/F3 9 Tf 1 0 0 1 64 648 Tm (unattended-upgrades.service) Tj
+/F3 9 Tf 1 0 0 1 64 622 Tm (# Run a dry-run check to inspect what security updates qualify for automatic ) Tj
+/F3 9 Tf 1 0 0 1 64 609 Tm (installation) Tj
+/F3 9 Tf 1 0 0 1 64 596 Tm (sudo unattended-upgrade --dry-run --debug) Tj
+/F3 9 Tf 1 0 0 1 64 570 Tm (# Review historical automatic security updates) Tj
+/F3 9 Tf 1 0 0 1 64 557 Tm (cat /var/log/unattended-upgrades/unattended-upgrades.log) Tj
+/F3 9 Tf 1 0 0 1 64 531 Tm (# Check if a kernel or core glibc/openssl update requires a system reboot) Tj
+/F3 9 Tf 1 0 0 1 64 518 Tm (ls -l /var/run/reboot-required) Tj
+/F3 9 Tf 1 0 0 1 64 505 Tm (cat /var/run/reboot-required.pkgs 2>/dev/null) Tj
+/F1 10 Tf 1 0 0 1 50 478 Tm (If /var/run/reboot-required exists, inform the user that a security update to the) Tj
+/F1 10 Tf 1 0 0 1 50 464 Tm (kernel or core system libraries requires a reboot at a convenient time.) Tj
+/F2 13 Tf 1 0 0 1 50 436 Tm (5. Disk Encryption \(LUKS / cryptsetup\) and TLS Trust Store) Tj
+/F2 11 Tf 1 0 0 1 50 410 Tm (Inspecting LUKS Encrypted Volumes) Tj
+/F3 9 Tf 1 0 0 1 64 380 Tm (# Check LUKS header version, cipher, and active keyslots on an encrypted ) Tj
+/F3 9 Tf 1 0 0 1 64 367 Tm (partition) Tj
+/F3 9 Tf 1 0 0 1 64 354 Tm (sudo cryptsetup luksDump /dev/nvme0n1p3) Tj
+/F3 9 Tf 1 0 0 1 64 328 Tm (# Check status of an unlocked device-mapper target) Tj
+/F3 9 Tf 1 0 0 1 64 315 Tm (sudo cryptsetup status cryptdata) Tj
+/F3 9 Tf 1 0 0 1 64 289 Tm (# /etc/crypttab maps encrypted block devices unlocked at boot \(always rebuild ) Tj
+/F3 9 Tf 1 0 0 1 64 276 Tm (initramfs after editing!\)) Tj
+/F3 9 Tf 1 0 0 1 64 263 Tm (cat /etc/crypttab) Tj
+/F2 11 Tf 1 0 0 1 50 236 Tm (System CA Certificates Trust Store) Tj
+/F1 10 Tf 1 0 0 1 50 212 Tm (To trust an internal enterprise or local development Root CA certificate across curl,) Tj
+/F1 10 Tf 1 0 0 1 50 198 Tm (Python requests \(when pointing REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt\),) Tj
+/F1 10 Tf 1 0 0 1 50 184 Tm (apt, and OpenSSL tools on Ubuntu:) Tj
+/F1 10 Tf 1 0 0 1 50 162 Tm (1. Copy the PEM certificate with a .crt extension into) Tj
+/F1 10 Tf 1 0 0 1 50 148 Tm (/usr/local/share/ca-certificates/my-local-ca.crt \(chmod 0644\).) Tj
+/F1 10 Tf 1 0 0 1 50 134 Tm (2. Run sudo update-ca-certificates.) Tj
+/F2 13 Tf 1 0 0 1 50 106 Tm (6. Security Auditing and Incident Triage Commands) Tj
+/F1 10 Tf 1 0 0 1 50 80 Tm (When investigating suspicious system behavior, unauthorized login attempts, or) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 3 of 4) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 1492 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 10: Security, AppArmor, SSH & Auditing) Tj
+/F1 10 Tf 1 0 0 1 50 742 Tm (unexpected network listeners, run these read-only auditing checks:) Tj
+/F3 9 Tf 1 0 0 1 64 714 Tm (# 1. Inspect recent successful logins, reboots, and failed authentication ) Tj
+/F3 9 Tf 1 0 0 1 64 701 Tm (attempts) Tj
+/F3 9 Tf 1 0 0 1 64 688 Tm (last -a -n 20) Tj
+/F3 9 Tf 1 0 0 1 64 675 Tm (journalctl -t sshd -t sudo --since "24 hours ago" --no-pager) Tj
+/F3 9 Tf 1 0 0 1 64 662 Tm (sudo grep -iE 'failed|invalid|accepted|sudo' /var/log/auth.log | tail -n 40) Tj
+/F3 9 Tf 1 0 0 1 64 636 Tm (# 2. Audit every network socket listening on non-loopback interfaces \(0.0.0.0,) Tj
+/F3 9 Tf 1 0 0 1 64 623 Tm ( ::, or LAN IP\)) Tj
+/F3 9 Tf 1 0 0 1 64 610 Tm (sudo ss -tulpn) Tj
+/F3 9 Tf 1 0 0 1 64 584 Tm (# 3. Check all scheduled persistence mechanisms \(systemd timers, user/system ) Tj
+/F3 9 Tf 1 0 0 1 64 571 Tm (crontabs\)) Tj
+/F3 9 Tf 1 0 0 1 64 558 Tm (systemctl list-timers --all) Tj
+/F3 9 Tf 1 0 0 1 64 545 Tm (ls -la /etc/cron* /var/spool/cron/crontabs 2>/dev/null) Tj
+/F3 9 Tf 1 0 0 1 64 519 Tm (# 4. Audit setuid/setgid binaries on the root filesystem) Tj
+/F3 9 Tf 1 0 0 1 64 506 Tm (sudo find / -xdev -perm /6000 -type f 2>/dev/null) Tj
+/F3 9 Tf 1 0 0 1 64 480 Tm (# 5. Verify installed system binaries match official Ubuntu dpkg MD5/SHA sums) Tj
+/F3 9 Tf 1 0 0 1 64 467 Tm (sudo debsums -s) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 4 of 4) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000000435 00000 n 
+0000004219 00000 n 
+0000004365 00000 n 
+0000007480 00000 n 
+0000007626 00000 n 
+0000010742 00000 n 
+0000010890 00000 n 
+0000012434 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+12582
+%%EOF

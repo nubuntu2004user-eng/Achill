@@ -1,0 +1,222 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R 13 0 R] /Count 4 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3589 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 09: Boot, GRUB2, Kernel & System Recovery) Tj
+/F2 16 Tf 1 0 0 1 50 742 Tm (Boot Process, UEFI, GRUB2, Kernel, initramfs, and System Recovery \(Ubuntu\)) Tj
+/F2 13 Tf 1 0 0 1 50 700 Tm (1. Complete Ubuntu Boot Sequence) Tj
+/F1 10 Tf 1 0 0 1 50 674 Tm (Understanding every stage of the Ubuntu boot chain lets an administrator isolate) Tj
+/F1 10 Tf 1 0 0 1 50 660 Tm (exactly where a unbootable or hung machine stopped:) Tj
+/F1 10 Tf 1 0 0 1 60 638 Tm (* Stage 1 - UEFI Firmware \(or Legacy BIOS\): Runs POST hardware checks, initializes) Tj
+/F1 10 Tf 1 0 0 1 60 624 Tm (  NVRAM boot variables \(inspected via efibootmgr\), checks Secure Boot signatures if) Tj
+/F1 10 Tf 1 0 0 1 60 610 Tm (  enabled, and loads the EFI bootloader from the FAT32 EFI System Partition) Tj
+/F1 10 Tf 1 0 0 1 60 596 Tm (  \(/boot/efi/EFI/ubuntu/shimx64.efi -> grubx64.efi\).) Tj
+/F1 10 Tf 1 0 0 1 60 582 Tm (* Stage 2 - GRUB2 Bootloader: Reads /boot/grub/grub.cfg, displays or skips the boot) Tj
+/F1 10 Tf 1 0 0 1 60 568 Tm (  menu, loads the selected compressed Linux kernel image \(/boot/vmlinuz-<version>\)) Tj
+/F1 10 Tf 1 0 0 1 60 554 Tm (  and matching initial RAM filesystem \(/boot/initrd.img-<version>\) into memory, and) Tj
+/F1 10 Tf 1 0 0 1 60 540 Tm (  passes the kernel command line \(root=UUID=... ro quiet splash\).) Tj
+/F1 10 Tf 1 0 0 1 60 526 Tm (* Stage 3 - Linux Kernel & initramfs: The kernel decompresses itself, initializes) Tj
+/F1 10 Tf 1 0 0 1 60 512 Tm (  CPU, memory, PCIe, and core drivers, mounts initrd.img as a temporary root) Tj
+/F1 10 Tf 1 0 0 1 60 498 Tm (  filesystem in RAM, loads storage/NVMe/LVM/LUKS kernel modules, runs fsck if) Tj
+/F1 10 Tf 1 0 0 1 60 484 Tm (  needed, mounts the real root filesystem at /root, and calls switch_root.) Tj
+/F1 10 Tf 1 0 0 1 60 470 Tm (* Stage 4 - systemd \(PID 1\): Executes /sbin/init \(/lib/systemd/systemd\) from the) Tj
+/F1 10 Tf 1 0 0 1 60 456 Tm (  real root partition, mounts remaining /etc/fstab filesystems, starts system) Tj
+/F1 10 Tf 1 0 0 1 60 442 Tm (  services in parallel toward default.target \(graphical.target or) Tj
+/F1 10 Tf 1 0 0 1 60 428 Tm (  multi-user.target\), and launches the display manager login screen.) Tj
+/F2 13 Tf 1 0 0 1 50 400 Tm (2. UEFI Boot Entries and Secure Boot Verification) Tj
+/F1 10 Tf 1 0 0 1 50 374 Tm (Confirm whether Ubuntu booted in UEFI mode and inspect firmware boot order:) Tj
+/F3 9 Tf 1 0 0 1 64 346 Tm (# Directory exists ONLY when booted in UEFI mode) Tj
+/F3 9 Tf 1 0 0 1 64 333 Tm (ls -d /sys/firmware/efi) Tj
+/F3 9 Tf 1 0 0 1 64 307 Tm (# Inspect UEFI NVRAM boot order and active BootCurrent entry) Tj
+/F3 9 Tf 1 0 0 1 64 294 Tm (efibootmgr -v) Tj
+/F3 9 Tf 1 0 0 1 64 268 Tm (# Check UEFI Secure Boot status) Tj
+/F3 9 Tf 1 0 0 1 64 255 Tm (mokutil --sb-state) Tj
+/F1 10 Tf 1 0 0 1 50 228 Tm (If dual-booting or motherboard NVRAM updates reset the boot order so GRUB no longer) Tj
+/F1 10 Tf 1 0 0 1 50 214 Tm (appears, boot an Ubuntu Live USB in UEFI mode or change the BootOrder priority via) Tj
+/F1 10 Tf 1 0 0 1 50 200 Tm (sudo efibootmgr -o 0001,0002.) Tj
+/F2 13 Tf 1 0 0 1 50 172 Tm (3. GRUB2 Configuration \(/etc/default/grub\)) Tj
+/F1 10 Tf 1 0 0 1 50 146 Tm (Never edit /boot/grub/grub.cfg directly because package updates overwrite it) Tj
+/F1 10 Tf 1 0 0 1 50 132 Tm (automatically. Instead, edit /etc/default/grub and drop-in files in) Tj
+/F1 10 Tf 1 0 0 1 50 118 Tm (/etc/default/grub.d/*.cfg, then regenerate /boot/grub/grub.cfg with sudo update-grub.) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 1 of 4) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 3421 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 09: Boot, GRUB2, Kernel & System Recovery) Tj
+/F2 11 Tf 1 0 0 1 50 742 Tm (Key Settings in /etc/default/grub) Tj
+/F3 9 Tf 1 0 0 1 64 712 Tm (GRUB_DEFAULT=0) Tj
+/F3 9 Tf 1 0 0 1 64 699 Tm (# Set GRUB_TIMEOUT_STYLE=menu and GRUB_TIMEOUT=5 to always show the GRUB menu ) Tj
+/F3 9 Tf 1 0 0 1 64 686 Tm (at boot) Tj
+/F3 9 Tf 1 0 0 1 64 673 Tm (# \(On default hidden menus, hold Right Shift on BIOS or press Esc once during ) Tj
+/F3 9 Tf 1 0 0 1 64 660 Tm (UEFI POST to reveal GRUB\)) Tj
+/F3 9 Tf 1 0 0 1 64 647 Tm (GRUB_TIMEOUT_STYLE=hidden) Tj
+/F3 9 Tf 1 0 0 1 64 634 Tm (GRUB_TIMEOUT=0) Tj
+/F3 9 Tf 1 0 0 1 64 621 Tm (GRUB_CMDLINE_LINUX_DEFAULT="quiet splash") Tj
+/F3 9 Tf 1 0 0 1 64 608 Tm (GRUB_CMDLINE_LINUX="") Tj
+/F1 10 Tf 1 0 0 1 50 581 Tm (After any edit to /etc/default/grub:) Tj
+/F3 9 Tf 1 0 0 1 64 553 Tm (sudo update-grub) Tj
+/F2 11 Tf 1 0 0 1 50 526 Tm (Emergency Kernel Command-Line Flags \(Temporary One-Boot Edit in GRUB\)) Tj
+/F1 10 Tf 1 0 0 1 50 502 Tm (Highlight an Ubuntu entry in GRUB and press e to edit the linux line for one boot only) Tj
+/F1 10 Tf 1 0 0 1 50 488 Tm (\(press Ctrl+X or F10 to boot; changes are not saved to disk\):) Tj
+/F1 10 Tf 1 0 0 1 60 466 Tm (* Remove quiet splash: Prints every live kernel and systemd startup message on) Tj
+/F1 10 Tf 1 0 0 1 60 452 Tm (  screen so hangs are visible.) Tj
+/F1 10 Tf 1 0 0 1 60 438 Tm (* Add nomodeset: Disables kernel GPU mode-setting, booting into basic framebuffer) Tj
+/F1 10 Tf 1 0 0 1 60 424 Tm (  video when a broken NVIDIA/AMD/Intel GPU update causes a black screen.) Tj
+/F1 10 Tf 1 0 0 1 60 410 Tm (* Add systemd.unit=multi-user.target: Boots to full networking + TTY console login) Tj
+/F1 10 Tf 1 0 0 1 60 396 Tm (  while skipping the graphical display manager.) Tj
+/F1 10 Tf 1 0 0 1 60 382 Tm (* Add systemd.unit=rescue.target: Boots into a single-user root maintenance prompt) Tj
+/F1 10 Tf 1 0 0 1 60 368 Tm (  with / mounted.) Tj
+/F1 10 Tf 1 0 0 1 60 354 Tm (* Add systemd.unit=emergency.target: Drops to a minimal root shell before processing) Tj
+/F1 10 Tf 1 0 0 1 60 340 Tm (  /etc/fstab secondary mounts \(ideal when a bad /etc/fstab line blocks boot\).) Tj
+/F1 10 Tf 1 0 0 1 60 326 Tm (* Replace ro quiet splash with rw init=/bin/bash: Last-resort direct root bash shell) Tj
+/F1 10 Tf 1 0 0 1 60 312 Tm (  directly from kernel handoff \(after changing passwords or files, run sync and) Tj
+/F1 10 Tf 1 0 0 1 60 298 Tm (  mount -o remount,ro / before rebooting\).) Tj
+/F2 13 Tf 1 0 0 1 50 270 Tm (4. Managing Kernels and initramfs on Ubuntu) Tj
+/F1 10 Tf 1 0 0 1 50 244 Tm (Ubuntu maintains meta-packages \(linux-generic or linux-generic-hwe-24.04 Hardware) Tj
+/F1 10 Tf 1 0 0 1 50 230 Tm (Enablement stack\) that pull in matching linux-image-<ver>, linux-modules-<ver>,) Tj
+/F1 10 Tf 1 0 0 1 50 216 Tm (linux-modules-extra-<ver>, and linux-headers-<ver>.) Tj
+/F3 9 Tf 1 0 0 1 64 188 Tm (# Show running kernel release and full build info) Tj
+/F3 9 Tf 1 0 0 1 64 175 Tm (uname -r) Tj
+/F3 9 Tf 1 0 0 1 64 162 Tm (uname -a) Tj
+/F3 9 Tf 1 0 0 1 64 136 Tm (# Inspect active kernel command line used for the current boot) Tj
+/F3 9 Tf 1 0 0 1 64 123 Tm (cat /proc/cmdline) Tj
+/F3 9 Tf 1 0 0 1 64 97 Tm (# List all installed kernel images on disk) Tj
+/F3 9 Tf 1 0 0 1 64 84 Tm (dpkg -l 'linux-image-[0-9]*' | grep '^ii') Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 2 of 4) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 3405 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 09: Boot, GRUB2, Kernel & System Recovery) Tj
+/F3 9 Tf 1 0 0 1 64 742 Tm (# Rebuild initramfs images after changing /etc/crypttab, mdadm, storage ) Tj
+/F3 9 Tf 1 0 0 1 64 729 Tm (modules, or Plymouth hooks) Tj
+/F3 9 Tf 1 0 0 1 64 716 Tm (sudo update-initramfs -u -k "$\(uname -r\)") Tj
+/F3 9 Tf 1 0 0 1 64 703 Tm (# Or rebuild for all installed kernels:) Tj
+/F3 9 Tf 1 0 0 1 64 690 Tm (sudo update-initramfs -u -k all) Tj
+/F1 10 Tf 1 0 0 1 50 663 Tm (Always keep at least two working kernels installed \(GRUB -> Advanced options for) Tj
+/F1 10 Tf 1 0 0 1 50 649 Tm (Ubuntu lets you boot the previous kernel immediately if a newly installed kernel) Tj
+/F1 10 Tf 1 0 0 1 50 635 Tm (regresses Wi-Fi, GPU, or suspend support\).) Tj
+/F2 13 Tf 1 0 0 1 50 607 Tm (5. Recovering From the \(initramfs\) BusyBox Prompt) Tj
+/F1 10 Tf 1 0 0 1 50 581 Tm (If Ubuntu drops into an \(initramfs\) shell during boot, the kernel loaded initrd.img) Tj
+/F1 10 Tf 1 0 0 1 50 567 Tm (successfully, but initramfs failed to mount or fsck the root filesystem \(/\).) Tj
+/F2 11 Tf 1 0 0 1 50 545 Tm (Step-by-Step Recovery Inside \(initramfs\)) Tj
+/F1 10 Tf 1 0 0 1 50 521 Tm (1. Type exit once at the \(initramfs\) prompt! BusyBox prints the exact block device) Tj
+/F1 10 Tf 1 0 0 1 50 507 Tm (that failed, for example: The root filesystem on /dev/nvme0n1p2 requires a manual) Tj
+/F1 10 Tf 1 0 0 1 50 493 Tm (fsck.) Tj
+/F1 10 Tf 1 0 0 1 50 479 Tm (2. Run an automatic filesystem repair on that unmounted root partition:) Tj
+/F1 10 Tf 1 0 0 1 50 465 Tm (   bash) Tj
+/F1 10 Tf 1 0 0 1 50 451 Tm (   fsck -fy /dev/nvme0n1p2) Tj
+/F1 10 Tf 1 0 0 1 50 423 Tm (3. Once fsck completes cleanly, reboot or continue boot:) Tj
+/F1 10 Tf 1 0 0 1 50 409 Tm (   bash) Tj
+/F1 10 Tf 1 0 0 1 50 395 Tm (   reboot -f) Tj
+/F1 10 Tf 1 0 0 1 50 367 Tm (4. If \(initramfs\) instead says ALERT! UUID=... does not exist:) Tj
+/F1 10 Tf 1 0 0 1 50 353 Tm (   - Check if UEFI BIOS switched SATA controller mode from AHCI to Intel RST/RAID) Tj
+/F1 10 Tf 1 0 0 1 50 339 Tm (\(Linux NVMe drives disappear behind proprietary RST unless BIOS is set to AHCI\).) Tj
+/F1 10 Tf 1 0 0 1 50 325 Tm (   - Or an /etc/crypttab / /etc/fstab UUID was mistyped; repair it via Live USB chroot) Tj
+/F1 10 Tf 1 0 0 1 50 311 Tm (below.) Tj
+/F2 13 Tf 1 0 0 1 50 283 Tm (6. Full Chroot System Recovery From an Ubuntu Live USB) Tj
+/F1 10 Tf 1 0 0 1 50 257 Tm (When an Ubuntu installation cannot boot at all \(broken GRUB, broken dpkg mid-upgrade,) Tj
+/F1 10 Tf 1 0 0 1 50 243 Tm (deleted kernel, forgotten password, or unbootable initramfs\), boot an Ubuntu Live USB) Tj
+/F1 10 Tf 1 0 0 1 50 229 Tm (\("Try Ubuntu"\) and chroot into the installed system:) Tj
+/F3 9 Tf 1 0 0 1 64 201 Tm (# 1. Identify the installed root partition \(e.g. nvme0n1p2\) and EFI System ) Tj
+/F3 9 Tf 1 0 0 1 64 188 Tm (Partition \(e.g. nvme0n1p1\)) Tj
+/F3 9 Tf 1 0 0 1 64 175 Tm (lsblk -f) Tj
+/F3 9 Tf 1 0 0 1 64 149 Tm (# \(Optional: if root lives inside LUKS encryption, unlock it first\)) Tj
+/F3 9 Tf 1 0 0 1 64 136 Tm (# sudo cryptsetup luksOpen /dev/nvme0n1p2 cryptroot && mount ) Tj
+/F3 9 Tf 1 0 0 1 64 123 Tm (/dev/mapper/cryptroot /mnt) Tj
+/F3 9 Tf 1 0 0 1 64 97 Tm (# 2. Mount the installed root filesystem at /mnt) Tj
+/F3 9 Tf 1 0 0 1 64 84 Tm (sudo mount /dev/nvme0n1p2 /mnt) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 3 of 4) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+12 0 obj
+<< /Length 1787 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 09: Boot, GRUB2, Kernel & System Recovery) Tj
+/F3 9 Tf 1 0 0 1 64 742 Tm (# \(Note: if Ubuntu uses Btrfs with a '@' root subvolume, mount with -o ) Tj
+/F3 9 Tf 1 0 0 1 64 729 Tm (subvol=@\)) Tj
+/F3 9 Tf 1 0 0 1 64 716 Tm (# sudo mount -o subvol=@ /dev/nvme0n1p2 /mnt) Tj
+/F3 9 Tf 1 0 0 1 64 690 Tm (# 3. Mount separate /boot \(if present\) and the UEFI EFI System Partition at ) Tj
+/F3 9 Tf 1 0 0 1 64 677 Tm (/mnt/boot/efi) Tj
+/F3 9 Tf 1 0 0 1 64 664 Tm (sudo mount /dev/nvme0n1p1 /mnt/boot/efi) Tj
+/F3 9 Tf 1 0 0 1 64 638 Tm (# 4. Bind-mount virtual kernel filesystems and DNS resolver configuration) Tj
+/F3 9 Tf 1 0 0 1 64 625 Tm (for dir in /dev /dev/pts /proc /sys /run; do) Tj
+/F3 9 Tf 1 0 0 1 64 612 Tm (    sudo mount --bind "$dir" "/mnt$dir") Tj
+/F3 9 Tf 1 0 0 1 64 599 Tm (done) Tj
+/F3 9 Tf 1 0 0 1 64 573 Tm (# 5. Enter the installed Ubuntu OS environment) Tj
+/F3 9 Tf 1 0 0 1 64 560 Tm (sudo chroot /mnt /bin/bash) Tj
+/F3 9 Tf 1 0 0 1 64 534 Tm (# 6. Inside chroot: repair packages, rebuild initramfs, or reinstall GRUB2 for) Tj
+/F3 9 Tf 1 0 0 1 64 521 Tm ( UEFI) Tj
+/F3 9 Tf 1 0 0 1 64 508 Tm (dpkg --configure -a) Tj
+/F3 9 Tf 1 0 0 1 64 495 Tm (apt update && apt -f install) Tj
+/F3 9 Tf 1 0 0 1 64 482 Tm (update-initramfs -u -k all) Tj
+/F3 9 Tf 1 0 0 1 64 469 Tm (grub-install --target=x86_64-efi --efi-directory=/boot/efi ) Tj
+/F3 9 Tf 1 0 0 1 64 456 Tm (--bootloader-id=ubuntu --recheck) Tj
+/F3 9 Tf 1 0 0 1 64 443 Tm (update-grub) Tj
+/F3 9 Tf 1 0 0 1 64 417 Tm (# 7. Exit chroot cleanly and unmount in reverse order) Tj
+/F3 9 Tf 1 0 0 1 64 404 Tm (exit) Tj
+/F3 9 Tf 1 0 0 1 64 391 Tm (sudo umount -R /mnt) Tj
+/F3 9 Tf 1 0 0 1 64 378 Tm (sudo reboot) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 4 of 4) Tj
+ET
+endstream
+endobj
+13 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 12 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000141 00000 n 
+0000000238 00000 n 
+0000000340 00000 n 
+0000000435 00000 n 
+0000004075 00000 n 
+0000004221 00000 n 
+0000007693 00000 n 
+0000007839 00000 n 
+0000011296 00000 n 
+0000011444 00000 n 
+0000013283 00000 n 
+trailer
+<< /Size 14 /Root 1 0 R >>
+startxref
+13431
+%%EOF

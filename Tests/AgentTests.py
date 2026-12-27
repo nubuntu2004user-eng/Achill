@@ -1,11 +1,10 @@
-import time
+
 import unittest
 from pathlib import Path
 
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.ConfigPersistence import load_config, write_config
 from AgentLogic.agent import Agent
-from AgentLogic.tools import find_file, get_home_dir
 
 
 class AgentTests(unittest.TestCase):
@@ -13,9 +12,9 @@ class AgentTests(unittest.TestCase):
     def setUp(self) -> None:
         data = AgentVars(
             api_key="none",
-            provider="openai compatible",
-            base_url="http://127.0.0.1:9931",
-            model="gemma-4-E2B-it-Q4_K_S.gguf"
+            provider="ollama",
+            base_url="http://127.0.0.1:11434",
+            model="gemma4:e2b"
         )
         self.data = data
     def test_data_accessibility(self):

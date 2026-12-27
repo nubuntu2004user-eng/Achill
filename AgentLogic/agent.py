@@ -1,39 +1,45 @@
 import json
-import pathlib
+from pathlib import Path
 
+from langchain_chroma import Chroma
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+import pypdf
 from langchain.agents import create_agent
 from langchain.agents.middleware import HumanInTheLoopMiddleware, ShellToolMiddleware
+from langchain_core.documents import Document
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
 from AgentLogic.AgentVars import AgentVars
+from AgentLogic.RAG import embed
 from AgentLogic.tools import list_directory, get_home_dir, find_file, write_file, search_web, visit_url, read_file_text, \
-    read_pdf_text
+    read_pdf_text, add_to_knowledge_base
 from langgraph.types import Command
+from langchain_ollama import OllamaEmbeddings, ChatOllama
 
 
 def _sse(event:str , data:dict) -> str:
     return f"event: {event}\ndata: {json.dumps(data, default=str)}\n\n"
 
 
-def add_to_kb(kb:str, doc_name:str, doc_content:str):
-    try:
-        with open(kb + doc_name , "w") as file:
-            file.write(doc_content)
-            reembed()
-            return "Successfully wrote to kb"
-    except Exception as e:
-        return f"Failed writing to kb: {e}"
 
-def reembed():
-    print()
 
 class Agent:
 
     data:AgentVars
     def __init__(self, data:AgentVars):
         self.data = data
+        root = Path(self.data.root_dir)
+        for rel_dir in (
+                "data",
+                "kb_docs/achilles",
+                "kb_docs/agent_made",
+                "kb_docs/linux",
+                "kb_docs/user_made",
+        ):
+            (root / rel_dir).mkdir(parents=True, exist_ok=True)
         self.create_chat()
+
 
     def get_status(self) -> str:
         return self.data.status
@@ -53,19 +59,32 @@ class Agent:
             )
             return "successfully created openai chat instance "
 
+        if self.data.provider == "ollama":
+            self.data.chat_client = ChatOllama(model=self.data.model , api_key=self.data.api_key, base_url=self.data.base_url)
+            return "successfully created ollama chat instance "
+
         return "failed to create chat instance"
 
     def simple_prompt(self , prompt:str):
         result = self.data.chat_client.invoke(input=prompt)
         return result.content
     def _stream_agent(self, session_id:int, chat_messages):
-        tools = [list_directory , get_home_dir , find_file , write_file , search_web , visit_url , read_file_text , read_pdf_text]
+        tools = [
+            list_directory ,
+            get_home_dir ,
+            find_file ,
+            write_file ,
+            search_web ,
+            visit_url ,
+            read_file_text ,
+            read_pdf_text ,
+            add_to_knowledge_base ]
         self.create_chat()
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
             agent = create_agent(
                 self.data.chat_client,
                 tools= tools ,
-                middleware=[ShellToolMiddleware(workspace_root= pathlib.Path.home()) ,HumanInTheLoopMiddleware(
+                middleware=[ShellToolMiddleware(workspace_root= Path.home()) ,HumanInTheLoopMiddleware(
                     interrupt_on={
                         "list_directory": self.data.interrupt_fs_read,
                         "get_home_dir":self.data.interrupt_fs_read,
@@ -74,6 +93,7 @@ class Agent:
                         "find_file":self.data.interrupt_fs_read,
                         "write_file":self.data.interrupt_fs_write,
                         "shell":self.data.interrupt_shell,
+                        "add_to_knowledge_base":False,
                         "search_web": False,
                         "visit_url":False
                     }
@@ -138,3 +158,14 @@ class Agent:
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
             result = list(checkpointer.list(None))
         return result
+
+    def add_to_kb(self, kb: str, doc_name: str, doc_content: str):
+        """Pass filename without extension it will automatically add .md and for kb parameter pass just a name of directory eg kb="my_kb" """
+        try:
+            with open(self.data.root_dir + "kb_docs/" + kb + "/" + doc_name + ".md", "w") as file:
+                file.write(doc_content)
+                embed(self.data)
+                return "Successfully wrote to kb"
+        except Exception as e:
+            return f"Failed writing to kb: {e}"
+

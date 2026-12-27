@@ -1,0 +1,184 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [7 0 R 9 0 R 11 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 3782 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 11: Diagnostic & Troubleshooting Playbooks) Tj
+/F2 16 Tf 1 0 0 1 50 742 Tm (Ubuntu Linux Diagnostic & Troubleshooting Playbooks) Tj
+/F2 13 Tf 1 0 0 1 50 700 Tm (1. Systematic Triage Methodology for an OS Agent) Tj
+/F1 10 Tf 1 0 0 1 50 674 Tm (Before running any remediation command that modifies files, packages, or services on a) Tj
+/F1 10 Tf 1 0 0 1 50 660 Tm (user's machine:) Tj
+/F1 10 Tf 1 0 0 1 60 638 Tm (* Step 1 - Observe \(Read-Only\): Gather exact error messages, exit codes, kernel) Tj
+/F1 10 Tf 1 0 0 1 60 624 Tm (  logs, and resource metrics first. Never guess from symptoms alone.) Tj
+/F1 10 Tf 1 0 0 1 60 610 Tm (* Step 2 - Isolate the Layer: Determine whether the fault sits in hardware/kernel) Tj
+/F1 10 Tf 1 0 0 1 60 596 Tm (  \(dmesg, lspci, lsblk\), system daemon/config \(systemctl, journalctl, /etc\), user) Tj
+/F1 10 Tf 1 0 0 1 60 582 Tm (  session \(systemctl --user, ~/.config, permissions\), or upstream network.) Tj
+/F1 10 Tf 1 0 0 1 60 568 Tm (* Step 3 - Prefer Reversible Fixes: Use drop-in overrides \(/etc/systemd/system/*.d/,) Tj
+/F1 10 Tf 1 0 0 1 60 554 Tm (  /etc/sysctl.d/\), netplan try, sed backups \(-i.bak\), and SIGTERM before SIGKILL.) Tj
+/F1 10 Tf 1 0 0 1 60 540 Tm (* Step 4 - Verify After Fixing: Re-run the status or health probe to prove the issue) Tj
+/F1 10 Tf 1 0 0 1 60 526 Tm (  is actually resolved.) Tj
+/F2 11 Tf 1 0 0 1 50 504 Tm (Universal 10-Second Ubuntu System Health Triage) Tj
+/F3 9 Tf 1 0 0 1 64 474 Tm (uname -r && uptime) Tj
+/F3 9 Tf 1 0 0 1 64 461 Tm (systemctl --failed) Tj
+/F3 9 Tf 1 0 0 1 64 448 Tm (systemctl --user --failed) Tj
+/F3 9 Tf 1 0 0 1 64 435 Tm (df -h -x squashfs -x tmpfs) Tj
+/F3 9 Tf 1 0 0 1 64 422 Tm (free -h) Tj
+/F3 9 Tf 1 0 0 1 64 409 Tm (journalctl -b -p err..emerg -n 30 --no-pager) Tj
+/F2 13 Tf 1 0 0 1 50 376 Tm (2. Playbook: System Is Slow, Lagging, or Freezing) Tj
+/F2 11 Tf 1 0 0 1 50 350 Tm (Diagnostic Tree) Tj
+/F1 10 Tf 1 0 0 1 50 326 Tm (1. Run uptime, free -h, vmstat 1 4, and cat /proc/pressure/{cpu,memory,io}.) Tj
+/F1 10 Tf 1 0 0 1 50 312 Tm (2. Case A - High CPU \(us + sy near 100%\):) Tj
+/F1 10 Tf 1 0 0 1 50 298 Tm (   - Run ps aux --sort=-%cpu | head -n 15.) Tj
+/F1 10 Tf 1 0 0 1 50 284 Tm (   - Common Ubuntu culprits: runaway browser tab, stuck tracker-miner-fs-3 /) Tj
+/F1 10 Tf 1 0 0 1 50 270 Tm (localsearch file indexer, runaway build/indexer loop, or software video rendering) Tj
+/F1 10 Tf 1 0 0 1 50 256 Tm (\(llvmpipe instead of GPU driver\).) Tj
+/F1 10 Tf 1 0 0 1 50 242 Tm (   - Remediation: Terminate or renice the runaway PID \(kill -TERM <pid> or renice -n) Tj
+/F1 10 Tf 1 0 0 1 50 228 Tm (15 -p <pid>\).) Tj
+/F1 10 Tf 1 0 0 1 50 214 Tm (3. Case B - Memory Exhaustion / Swap Thrashing \(available under 300 MiB, high si/so in) Tj
+/F1 10 Tf 1 0 0 1 50 200 Tm (vmstat, high /proc/pressure/memory\):) Tj
+/F1 10 Tf 1 0 0 1 50 186 Tm (   - Run ps aux --sort=-%mem | head -n 15 and sudo dmesg -T | grep -i oom.) Tj
+/F1 10 Tf 1 0 0 1 50 172 Tm (   - Remediation: Close or cap the memory-leaking process \(MemoryMax= on background) Tj
+/F1 10 Tf 1 0 0 1 50 158 Tm (services\), verify swap is active \(swapon --show\), or add swap space if total RAM +) Tj
+/F1 10 Tf 1 0 0 1 50 144 Tm (swap is undersized.) Tj
+/F1 10 Tf 1 0 0 1 50 130 Tm (4. Case C - Disk I/O Bottleneck or Thermal Throttling \(Low CPU %us, high %wa iowait or) Tj
+/F1 10 Tf 1 0 0 1 50 116 Tm (sluggish CPU frequency\):) Tj
+/F1 10 Tf 1 0 0 1 50 102 Tm (   - Check D-state blocked tasks: ps -eo pid,stat,comm,wchan | awk '$2 ~ /D/'.) Tj
+/F1 10 Tf 1 0 0 1 50 88 Tm (   - Check NVMe/SATA errors: sudo dmesg -T | grep -iE 'nvme|ata|i/o) Tj
+/F1 10 Tf 1 0 0 1 50 74 Tm (error|thermal|throttl'.) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 1 of 3) Tj
+ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 6 0 R >>
+endobj
+8 0 obj
+<< /Length 4214 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 11: Diagnostic & Troubleshooting Playbooks) Tj
+/F1 10 Tf 1 0 0 1 50 742 Tm (   - Check CPU frequency & temperatures: sensors \(lm-sensors\) or cat) Tj
+/F1 10 Tf 1 0 0 1 50 728 Tm (/sys/class/thermal/thermal_zone*/temp \(millidegrees Celsius; 95000 = 95 C thermal) Tj
+/F1 10 Tf 1 0 0 1 50 714 Tm (throttle\).) Tj
+/F2 13 Tf 1 0 0 1 50 686 Tm (3. Playbook: No Internet or "Connected, No Internet") Tj
+/F2 11 Tf 1 0 0 1 50 660 Tm (Diagnostic Tree \(Bottom-Up OSI Triage\)) Tj
+/F1 10 Tf 1 0 0 1 50 636 Tm (1. Check physical/radio link \(ip -br link and nmcli device status\):) Tj
+/F1 10 Tf 1 0 0 1 50 622 Tm (   - If Wi-Fi shows unavailable or disabled: check rfkill list \(sudo rfkill unblock) Tj
+/F1 10 Tf 1 0 0 1 50 608 Tm (wifi\) and nmcli radio wifi on.) Tj
+/F1 10 Tf 1 0 0 1 50 594 Tm (   - If Wi-Fi hardware is missing completely from ip link: run lspci -nnk | grep -A3) Tj
+/F1 10 Tf 1 0 0 1 50 580 Tm (-i network and sudo dmesg -T | grep -iE 'iwlwifi|mt79|rtw|ath|brcm|firmware' to spot) Tj
+/F1 10 Tf 1 0 0 1 50 566 Tm (missing firmware or crashed PCIe wireless cards.) Tj
+/F1 10 Tf 1 0 0 1 50 552 Tm (2. Check IPv4 lease and default route \(ip -br addr and ip route\):) Tj
+/F1 10 Tf 1 0 0 1 50 538 Tm (   - No IP address or 169.254.x.x link-local IP means DHCP failed. Renew connection) Tj
+/F1 10 Tf 1 0 0 1 50 524 Tm (via nmcli connection down "<profile>" && nmcli connection up "<profile>".) Tj
+/F1 10 Tf 1 0 0 1 50 510 Tm (   - Missing default via <gateway> route: check if a VPN or secondary Ethernet) Tj
+/F1 10 Tf 1 0 0 1 50 496 Tm (interface without internet has a lower route metric than the working interface!) Tj
+/F1 10 Tf 1 0 0 1 50 482 Tm (3. Check raw IP connectivity \(ping -c 3 1.1.1.1\):) Tj
+/F1 10 Tf 1 0 0 1 50 468 Tm (   - If ping <gateway> works and ping 1.1.1.1 fails: upstream router/ISP outage,) Tj
+/F1 10 Tf 1 0 0 1 50 454 Tm (captive hotel/campus Wi-Fi portal \(xdg-open http://neverssl.com\), or killed VPN) Tj
+/F1 10 Tf 1 0 0 1 50 440 Tm (kill-switch firewall rule \(sudo ufw status, sudo nft list ruleset\).) Tj
+/F1 10 Tf 1 0 0 1 50 426 Tm (4. Check DNS \(resolvectl query ubuntu.com and dig @1.1.1.1 ubuntu.com +short\):) Tj
+/F1 10 Tf 1 0 0 1 50 412 Tm (   - If ping 1.1.1.1 succeeds while domain names fail: DNS fault!) Tj
+/F1 10 Tf 1 0 0 1 50 398 Tm (   - Inspect ls -l /etc/resolv.conf and resolvectl status. Restart sudo systemctl) Tj
+/F1 10 Tf 1 0 0 1 50 384 Tm (restart systemd-resolved, restore /run/systemd/resolve/stub-resolv.conf symlink if) Tj
+/F1 10 Tf 1 0 0 1 50 370 Tm (overwritten by a crashed VPN client, and flush cache \(sudo resolvectl flush-caches\).) Tj
+/F2 13 Tf 1 0 0 1 50 342 Tm (4. Playbook: Application or Port Fails to Start) Tj
+/F2 11 Tf 1 0 0 1 50 316 Tm (Case A: "Address already in use" \(EADDRINUSE\)) Tj
+/F3 9 Tf 1 0 0 1 64 286 Tm (# Identify exact PID and binary holding TCP port 8000) Tj
+/F3 9 Tf 1 0 0 1 64 273 Tm (sudo ss -tulpn | grep ':8000 ') Tj
+/F3 9 Tf 1 0 0 1 64 260 Tm (sudo fuser -v 8000/tcp) Tj
+/F1 10 Tf 1 0 0 1 50 241 Tm (Either stop the conflicting service \(systemctl stop ...\), terminate the stale orphan) Tj
+/F1 10 Tf 1 0 0 1 50 227 Tm (worker PID \(kill -TERM <pid>\), or move the new service to an unused port.) Tj
+/F2 11 Tf 1 0 0 1 50 205 Tm (Case B: "Permission denied" \(EACCES\) Despite Correct File Permissions) Tj
+/F1 10 Tf 1 0 0 1 50 181 Tm (Check four hidden Linux causes in order:) Tj
+/F1 10 Tf 1 0 0 1 50 167 Tm (1. Binding a privileged TCP/UDP port < 1024 as a non-root user without) Tj
+/F1 10 Tf 1 0 0 1 50 153 Tm (CAP_NET_BIND_SERVICE \(AmbientCapabilities=CAP_NET_BIND_SERVICE in systemd unit\).) Tj
+/F1 10 Tf 1 0 0 1 50 139 Tm (2. AppArmor confinement denial: sudo journalctl -k --since "5 minutes ago" | grep -i) Tj
+/F1 10 Tf 1 0 0 1 50 125 Tm (apparmor.) Tj
+/F1 10 Tf 1 0 0 1 50 111 Tm (3. Parent directory lacks execute \(x\) traverse bit along the full path: run namei -l) Tj
+/F1 10 Tf 1 0 0 1 50 97 Tm (/full/path/to/file \(one of the single best Linux diagnostic commands!\).) Tj
+/F1 10 Tf 1 0 0 1 50 83 Tm (4. Filesystem mounted with noexec or ro: check findmnt -T /full/path/to/file.) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 2 of 3) Tj
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 8 0 R >>
+endobj
+10 0 obj
+<< /Length 2781 >>
+stream
+BT
+/F1 8 Tf 1 0 0 1 50 766 Tm (Achilles Linux Reference Manual - Part 11: Diagnostic & Troubleshooting Playbooks) Tj
+/F2 13 Tf 1 0 0 1 50 742 Tm (5. Playbook: External USB Drive, SD Card, or Windows Partition Fails to Mount) Tj
+/F1 10 Tf 1 0 0 1 50 716 Tm (1. Plug in the device and watch live kernel detection:) Tj
+/F1 10 Tf 1 0 0 1 50 702 Tm (   bash) Tj
+/F1 10 Tf 1 0 0 1 50 688 Tm (   sudo dmesg -T | tail -n 30) Tj
+/F1 10 Tf 1 0 0 1 50 674 Tm (   lsblk -f) Tj
+/F1 10 Tf 1 0 0 1 50 646 Tm (2. Check filesystem type \(FSTYPE in lsblk -f\):) Tj
+/F1 10 Tf 1 0 0 1 50 632 Tm (   - exfat: Modern Ubuntu kernels have built-in exfat kernel driver; install) Tj
+/F1 10 Tf 1 0 0 1 50 618 Tm (exfatprogs \(sudo apt install exfatprogs\) if fsck.exfat / mkfs.exfat utilities are) Tj
+/F1 10 Tf 1 0 0 1 50 604 Tm (needed.) Tj
+/F1 10 Tf 1 0 0 1 50 590 Tm (   - ntfs: If mount fails with volume is dirty or mounts read-only, Windows Fast) Tj
+/F1 10 Tf 1 0 0 1 50 576 Tm (Startup left hibernation state on the drive. Boot Windows and choose Restart \(or) Tj
+/F1 10 Tf 1 0 0 1 50 562 Tm (disable Fast Startup\), or run sudo ntfsfix -d /dev/sdX1 if Windows is unavailable.) Tj
+/F1 10 Tf 1 0 0 1 50 548 Tm (   - crypto_LUKS: Unlock via desktop file manager password dialog or udisksctl unlock) Tj
+/F1 10 Tf 1 0 0 1 50 534 Tm (-b /dev/sdX1 && udisksctl mount -b /dev/mapper/... \(prefer udisksctl over raw sudo) Tj
+/F1 10 Tf 1 0 0 1 50 520 Tm (mount for desktop removable media because udisksctl mounts safely under /media/$USER/) Tj
+/F1 10 Tf 1 0 0 1 50 506 Tm (with user permissions without needing root edits\).) Tj
+/F2 13 Tf 1 0 0 1 50 478 Tm (6. Playbook: Laptop Suspend/Wake Issues or Rapid Battery Drain) Tj
+/F3 9 Tf 1 0 0 1 64 446 Tm (# Check supported and active suspend mode \('[deep]' S3 RAM suspend vs 's2idle') Tj
+/F3 9 Tf 1 0 0 1 64 433 Tm ( modern standby\)) Tj
+/F3 9 Tf 1 0 0 1 64 420 Tm (cat /sys/power/mem_sleep) Tj
+/F3 9 Tf 1 0 0 1 64 394 Tm (# Inspect battery health, design capacity vs current full capacity, and live ) Tj
+/F3 9 Tf 1 0 0 1 64 381 Tm (discharge wattage) Tj
+/F3 9 Tf 1 0 0 1 64 368 Tm (upower -i /org/freedesktop/UPower/devices/battery_BAT0) Tj
+/F3 9 Tf 1 0 0 1 64 342 Tm (# Inspect previous suspend/resume kernel errors if waking caused a hang or ) Tj
+/F3 9 Tf 1 0 0 1 64 329 Tm (instant wake-up) Tj
+/F3 9 Tf 1 0 0 1 64 316 Tm (journalctl -b -u systemd-suspend.service --no-pager) Tj
+/F3 9 Tf 1 0 0 1 64 303 Tm (journalctl -k -b | grep -iE 'PM:|suspend|wakeup|acpi') Tj
+/F3 9 Tf 1 0 0 1 64 277 Tm (# Check ACPI devices enabled to wake the laptop from sleep \(e.g. jumpy USB ) Tj
+/F3 9 Tf 1 0 0 1 64 264 Tm (mouse receiver waking lid-closed laptop\)) Tj
+/F3 9 Tf 1 0 0 1 64 251 Tm (grep enabled /proc/acpi/wakeup) Tj
+/F1 8 Tf 1 0 0 1 50 32 Tm (Page 3 of 3) Tj
+ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> /Contents 10 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000134 00000 n 
+0000000231 00000 n 
+0000000333 00000 n 
+0000000428 00000 n 
+0000004261 00000 n 
+0000004407 00000 n 
+0000008672 00000 n 
+0000008818 00000 n 
+0000011651 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R >>
+startxref
+11799
+%%EOF
