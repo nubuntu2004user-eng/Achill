@@ -13,7 +13,7 @@ from langgraph.checkpoint.sqlite import SqliteSaver
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.RAG import embed
 from AgentLogic.tools import list_directory, get_home_dir, find_file, write_file, search_web, visit_url, read_file_text, \
-    read_pdf_text, add_to_knowledge_base
+    read_pdf_text, add_to_knowledge_base, search_knowledge_base
 from langgraph.types import Command
 from langchain_ollama import OllamaEmbeddings, ChatOllama
 
@@ -72,6 +72,7 @@ class Agent:
         tools = [
             list_directory ,
             get_home_dir ,
+            search_knowledge_base,
             find_file ,
             write_file ,
             search_web ,
@@ -86,6 +87,7 @@ class Agent:
                 tools= tools ,
                 middleware=[ShellToolMiddleware(workspace_root= Path.home()) ,HumanInTheLoopMiddleware(
                     interrupt_on={
+                        "search_knowledge_base": False,
                         "list_directory": self.data.interrupt_fs_read,
                         "get_home_dir":self.data.interrupt_fs_read,
                         "read_file_text":self.data.interrupt_fs_read,
@@ -163,8 +165,8 @@ class Agent:
         try:
             with open(self.data.root_dir + "kb_docs/user_made/" + doc_name + ".md", "w") as file:
                 file.write(doc_content)
-                embed(self.data)
-                return "Successfully wrote to kb"
+            embed(self.data)
+            return "Successfully wrote to kb"
         except Exception as e:
             return f"Failed writing to kb: {e}"
 

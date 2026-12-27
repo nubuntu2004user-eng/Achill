@@ -14,7 +14,8 @@ class AgentTests(unittest.TestCase):
             api_key="none",
             provider="ollama",
             base_url="http://127.0.0.1:11434",
-            model="gemma4:e2b"
+            model="gemma4:e2b",
+            system_prompt="You are a helpfull assistant"
         )
         self.data = data
     def test_data_accessibility(self):

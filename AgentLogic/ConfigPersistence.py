@@ -20,6 +20,7 @@ def load_config(root_dir:str) -> AgentVars:
             provider= result["provider"] ,
             model=result["model"],
             base_url=result["base_url"],
+            system_prompt=result["system_prompt"]
 
 
         )

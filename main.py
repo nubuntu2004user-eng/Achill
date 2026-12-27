@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.ConfigPersistence import load_config, write_config
+from AgentLogic.RAG import embed
 from AgentLogic.agent import Agent
 
 root_dir = os.path.dirname(os.path.abspath(__file__)) + "/"
@@ -69,6 +70,8 @@ async def change_config(key:str , value:str):
         agent_data.interrupt_fs_write = value.lower() == "true"
     elif key == "interrupt_shell":
         agent_data.interrupt_shell = value.lower() == "true"
+    elif key == "system_prompt":
+        agent_data.system_prompt = value
     else: return "Wrong key"
     return f"Changed {key} to {value}"
 
@@ -81,3 +84,8 @@ async def save_config():
 async def add_to_rag(filename:str , content:str):
     agent.add_to_kb(doc_name=filename , doc_content=content)
     return "Successfully added to RAG and reembedded"
+
+@app.post("/v1/reembedd")
+async def refresh_rag():
+    embed(data=agent.data)
+    return "Successfully reembedded RAG"
