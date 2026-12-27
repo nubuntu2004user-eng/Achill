@@ -2,31 +2,41 @@
 
 Achill is the system agent being built for the upcoming **Achilles** Linux distribution. Rather than living as a separate web app, Achill is designed to integrate directly into the operating system as a local background service that desktop components, launchers, panels, and CLI utilities can talk to over HTTP and Server-Sent Events (SSE).
 
-
 ## Role in the Achilles Linux Distribution
 
-Achilles is an upcoming Linux distribution built with a native, user-controlled OS agent in mind. Achill provides the backend layer for that integration:
+Achilles is an upcoming Ubuntu-based Linux distribution built with a native, user-controlled OS agent in mind. Achill provides the backend layer for that integration:
 
 - **Local-first OS service:** Runs locally via FastAPI and Uvicorn so system UIs and utilities share one persistent agent daemon without requiring a cloud account.
-- **Pluggable model backends:** Works with local OpenAI-compatible inference servers (such as `llama.cpp` serving GGUF models) as well as OpenAI and Google Gemini APIs.
-- **Direct OS capabilities:** Interacts with the user's filesystem and runs shell commands rooted in the user's home directory.
+- **Pluggable model backends:** Works with local Ollama models, local OpenAI-compatible inference servers (such as `llama.cpp` serving GGUF models), OpenAI, and Google Gemini APIs.
+- **Local RAG knowledge base:** Ships with a built-in 12-part Ubuntu/Linux administration and troubleshooting corpus (`kb_docs/linux/`), indexed locally into ChromaDB (`data/achill_rag.db`), plus user-created and agent-created Markdown notes.
+- **Direct OS & web capabilities:** Interacts with the user's filesystem, reads text and PDF files, searches the web, and runs shell commands rooted in the user's home directory.
 - **Human-in-the-loop safety by default:** Sensitive actions (shell commands and file writes) pause execution and emit structured approval events, allowing the Achilles desktop interface to ask the user to approve, edit, or reject an action before it executes on the system.
 - **Persistent sessions:** Stores conversation state and paused interrupts in a local SQLite database so sessions survive restarts and can be resumed at any time.
 
 ## Current Capabilities
 
-### OS Tools
-- `list_directory`: Lists files and subdirectories in a given directory.
+### Knowledge Base & Web Tools
+- `search_knowledge_base`: Primary retrieval tool searching Achill's local ChromaDB vector store (`kb_docs/linux/`, `kb_docs/achilles/`, `kb_docs/user_made/`, and `kb_docs/agent_made/`).
+- `add_to_knowledge_base`: Saves a new Markdown note into `kb_docs/agent_made/` and re-indexes the vector store.
+- `search_web`: Fallback DuckDuckGo web search when the local knowledge base does not contain the answer or live internet data is requested.
+- `visit_url`: Fetches a URL and extracts its plain-text content.
+
+### OS & Filesystem Tools
+- `list_directory`: Lists files and subdirectories directly inside a directory.
 - `get_home_dir`: Returns the absolute path to the user's home directory.
-- `find_file`: Case-insensitive recursive search by filename fragment starting from the home directory.
+- `find_file`: Case-insensitive recursive filename search starting from the user's home directory.
+- `read_file_text`: Reads plain-text, code, Markdown, or configuration files.
+- `read_pdf_text`: Extracts page text from local PDF documents.
 - `write_file`: Writes text content to a target file path.
 - `shell`: Executes shell commands via LangChain's `ShellToolMiddleware` rooted at the user's home directory.
 
 ### Approval Interrupts
 Configured through `HumanInTheLoopMiddleware` with three policy flags:
-- `interrupt_fs_read` (default: `False`): Controls approval prompts for `list_directory`, `get_home_dir`, and `find_file`.
+- `interrupt_fs_read` (default: `False`): Controls approval prompts for `list_directory`, `get_home_dir`, `find_file`, `read_file_text`, and `read_pdf_text`.
 - `interrupt_fs_write` (default: `True`): Controls approval prompts for `write_file`.
 - `interrupt_shell` (default: `True`): Controls approval prompts for `shell`.
+
+(`search_knowledge_base`, `add_to_knowledge_base`, `search_web`, and `visit_url` run without approval interrupts.)
 
 ### Real-Time SSE Streaming
 Session endpoints stream structured Server-Sent Events (`text/event-stream`) so frontends and desktop widgets can render tokens, tool activity, and approval prompts live:
@@ -44,17 +54,24 @@ Session endpoints stream structured Server-Sent Events (`text/event-stream`) so 
 
 ```text
 Achill/
-├── main.py                         # FastAPI app and HTTP/SSE routes
+├── main.py                         # FastAPI app, CORS setup, and HTTP/SSE routes
 ├── AgentLogic/
 │   ├── agent.py                    # Agent class, LangChain setup, SSE streaming, SQLite sessions
-│   ├── tools.py                    # Local filesystem tools
+│   ├── RAG.py                      # Document chunking and ChromaDB vector indexing
+│   ├── tools.py                    # Knowledge base, web, and local filesystem tools
 │   ├── AgentVars.py                # Runtime configuration, paths, and interrupt flags
 │   └── ConfigPersistence.py        # Load and save data/config.json
+├── kb_docs/
+│   ├── linux/                      # Built-in Ubuntu/Linux administration & troubleshooting manuals (.md & .pdf)
+│   ├── achilles/                   # Achilles distro-specific documentation
+│   ├── user_made/                  # User-added Markdown notes (gitignored)
+│   └── agent_made/                 # Agent-added Markdown notes (gitignored)
 ├── Tests/
 │   └── AgentTests.py               # Unit tests
 ├── data/
-│   ├── config.json                 # Local provider and model config
-│   └── Achill.db                   # SQLite checkpoint database (created on first session)
+│   ├── config.json                 # Local provider, model, system prompt, and interrupt config
+│   ├── Achill.db                   # SQLite checkpoint database (created on first session)
+│   └── achill_rag.db/              # Persistent ChromaDB vector store (created on first embed)
 └── pyproject.toml                  # Dependencies and Python version requirement
 ```
 
@@ -63,11 +80,16 @@ Achill/
 ### Requirements
 - Python `>=3.14`
 - [`uv`](https://docs.astral.sh/uv/) (recommended) or `pip`
-- Either a local OpenAI-compatible server (e.g. `llama.cpp` server) or an API key for OpenAI / Gemini
+- One of: local [Ollama](https://ollama.com/), a local OpenAI-compatible server (e.g. `llama.cpp`), or an API key for OpenAI / Gemini
 
 ### 1. Install dependencies
 ```bash
 uv sync
+```
+
+If using Ollama with local RAG knowledge-base search, pull an embedding model (`nomic-embed-text`) alongside your chat model:
+```bash
+ollama pull nomic-embed-text
 ```
 
 ### 2. Configure the model backend
@@ -76,23 +98,28 @@ Create `data/config.json`:
 ```json
 {
   "api_key": "none",
-  "provider": "openai compatible",
-  "base_url": "http://127.0.0.1:9931",
-  "model": "gemma-4-E2B-it-Q4_K_S.gguf"
+  "provider": "ollama",
+  "base_url": "http://127.0.0.1:11434",
+  "model": "qwen3.5:4b",
+  "system_prompt": "You are Achill, the local system agent for Achilles Linux. Always search the local knowledge base with search_knowledge_base before falling back to search_web."
 }
 ```
 
 Supported `provider` values in `AgentLogic/agent.py`:
+- `"ollama"` (uses `base_url` and `model` via `ChatOllama`, plus `nomic-embed-text` via `OllamaEmbeddings` for RAG)
 - `"openai compatible"` (uses `base_url`, `api_key`, and `model`)
 - `"openai"` (uses `api_key` and `model`)
 - `"gemini"` (uses `api_key` and `model`)
 
-### 3. Start the daemon
+### 3. Start the daemon and index the knowledge base
 ```bash
 uv run uvicorn main:app --reload
 ```
 
-By default, the API listens on `http://127.0.0.1:8000`.
+By default, the API listens on `http://127.0.0.1:8000` (with CORS allowed for `http://localhost:8080`). On first run with `"ollama"`, build the local vector index:
+```bash
+curl -X POST "http://127.0.0.1:8000/v1/reembed"
+```
 
 ## API Reference
 
@@ -104,9 +131,11 @@ By default, the API listens on `http://127.0.0.1:8000`.
 | `POST` | `/v1/sessions/{session_id}/resume` | Resumes a paused interrupt with user decisions and streams SSE events |
 | `GET` | `/v1/sessions` | Lists stored session checkpoints from SQLite |
 | `DELETE` | `/v1/sessions?session_id=1` | Deletes a session thread from SQLite |
-| `GET` | `/v1/config` | Returns the active runtime configuration |
-| `POST` | `/v1/config?key=...&value=...` | Updates a config value in memory (`api_key`, `model`, `provider`, `base_url`, `interrupt_fs_read`, `interrupt_fs_write`, `interrupt_shell`) |
+| `GET` | `/v1/config` | Returns the active runtime configuration as JSON |
+| `POST` | `/v1/config?key=...&value=...` | Updates a config value in memory (`api_key`, `model`, `provider`, `base_url`, `system_prompt`, `interrupt_fs_read`, `interrupt_fs_write`, `interrupt_shell`) |
 | `POST` | `/v1/save_config` | Writes the active configuration to `data/config.json` |
+| `POST` | `/v1/add_to_rag?filename=...&content=...` | Saves a Markdown document to `kb_docs/user_made/` and re-embeds the knowledge base |
+| `POST` | `/v1/reembed` | Re-indexes all `.md` and `.pdf` documents under `kb_docs/` into `data/achill_rag.db` |
 
 ### Example: Stream a session and approve an interrupt
 

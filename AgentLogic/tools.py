@@ -111,7 +111,7 @@ def read_pdf_text(file:Path) -> str:
         reader = PdfReader(file)
         result = ""
         for i in reader.pages:
-            result += i.extract_text()
+            result += i.extract_text() or ""
         return result
     except Exception as e:
         return f"Failed at reading the file: {e}"

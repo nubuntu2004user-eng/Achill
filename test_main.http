@@ -1,11 +1,21 @@
-# Test your FastAPI endpoints
+# Achill FastAPI Endpoints
 
-GET http://127.0.0.1:8000/
+### Health Check
+GET http://127.0.0.1:8000/v1/health
 Accept: application/json
 
-###
-
-GET http://127.0.0.1:8000/hello/User
+### Get Active Configuration
+GET http://127.0.0.1:8000/v1/config
 Accept: application/json
 
-###
+### Re-index Knowledge Base
+POST http://127.0.0.1:8000/v1/reembed
+Accept: application/json
+
+### List Stored Sessions
+GET http://127.0.0.1:8000/v1/sessions
+Accept: application/json
+
+### Stream a Session Prompt (SSE)
+POST http://127.0.0.1:8000/v1/sessions?session_id=1&prompt=How%20do%20I%20check%20failed%20systemd%20services%20on%20Ubuntu%3F
+Accept: text/event-stream

@@ -13,15 +13,15 @@ def write_config(root_dir:str , config:AgentVars):
 def load_config(root_dir:str) -> AgentVars:
     config_path = root_dir + "data/config.json"
     with open(config_path , "r") as file:
-#        json_data = file.read()
         result = json.load(file)
         output = AgentVars(
-            api_key= result["api_key"],
-            provider= result["provider"] ,
+            api_key=result["api_key"],
+            provider=result["provider"],
             model=result["model"],
             base_url=result["base_url"],
-            system_prompt=result["system_prompt"]
-
-
+            system_prompt=result.get("system_prompt", ""),
         )
+        output.interrupt_fs_read = result.get("interrupt_fs_read", False)
+        output.interrupt_fs_write = result.get("interrupt_fs_write", True)
+        output.interrupt_shell = result.get("interrupt_shell", True)
     return output

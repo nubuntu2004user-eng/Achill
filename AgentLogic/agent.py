@@ -1,21 +1,28 @@
 import json
 from pathlib import Path
 
-from langchain_chroma import Chroma
-from langchain_text_splitters import RecursiveCharacterTextSplitter
-import pypdf
 from langchain.agents import create_agent
 from langchain.agents.middleware import HumanInTheLoopMiddleware, ShellToolMiddleware
-from langchain_core.documents import Document
 from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_ollama import ChatOllama
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
+from langgraph.types import Command
+
 from AgentLogic.AgentVars import AgentVars
 from AgentLogic.RAG import embed
-from AgentLogic.tools import list_directory, get_home_dir, find_file, write_file, search_web, visit_url, read_file_text, \
-    read_pdf_text, add_to_knowledge_base, search_knowledge_base
-from langgraph.types import Command
-from langchain_ollama import OllamaEmbeddings, ChatOllama
+from AgentLogic.tools import (
+    add_to_knowledge_base,
+    find_file,
+    get_home_dir,
+    list_directory,
+    read_file_text,
+    read_pdf_text,
+    search_knowledge_base,
+    search_web,
+    visit_url,
+    write_file,
+)
 
 
 def _sse(event:str , data:dict) -> str:
@@ -84,6 +91,7 @@ class Agent:
         with SqliteSaver.from_conn_string(self.data.db_location) as checkpointer:
             agent = create_agent(
                 self.data.chat_client,
+                system_prompt=self.data.system_prompt,
                 tools= tools ,
                 middleware=[ShellToolMiddleware(workspace_root= Path.home()) ,HumanInTheLoopMiddleware(
                     interrupt_on={
@@ -163,7 +171,8 @@ class Agent:
 
     def add_to_kb(self, doc_name: str, doc_content: str):
         try:
-            with open(self.data.root_dir + "kb_docs/user_made/" + doc_name + ".md", "w") as file:
+            clean_name = Path(doc_name).name.removesuffix(".md") + ".md"
+            with open(self.data.root_dir + "kb_docs/user_made/" + clean_name, "w") as file:
                 file.write(doc_content)
             embed(self.data)
             return "Successfully wrote to kb"

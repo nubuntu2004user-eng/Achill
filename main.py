@@ -62,18 +62,22 @@ async def delete_session(session_id:int):
 
 @app.get("/v1/config")
 async def get_config():
-    return agent_data
+    return agent_data.to_dict()
 
 @app.post("/v1/config")
 async def change_config(key:str , value:str):
     if key == "api_key":
         agent_data.api_key = value
+        agent.create_chat()
     elif key == "model":
         agent_data.model = value
+        agent.create_chat()
     elif key == "provider":
         agent_data.provider = value
+        agent.create_chat()
     elif key == "base_url":
         agent_data.base_url = value
+        agent.create_chat()
     elif key == "interrupt_fs_read":
         agent_data.interrupt_fs_read = value.lower() == "true"
     elif key == "interrupt_fs_write":
@@ -95,7 +99,7 @@ async def add_to_rag(filename:str , content:str):
     agent.add_to_kb(doc_name=filename , doc_content=content)
     return "Successfully added to RAG and reembedded"
 
-@app.post("/v1/reembedd")
+@app.post("/v1/reembed")
 async def refresh_rag():
     embed(data=agent.data)
     return "Successfully reembedded RAG"

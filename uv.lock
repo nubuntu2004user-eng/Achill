@@ -25,6 +25,7 @@ dependencies = [
     { name = "langchain-text-splitters" },
     { name = "langgraph-checkpoint-sqlite" },
     { name = "pypdf" },
+    { name = "requests" },
     { name = "uvicorn" },
 ]
 
@@ -42,6 +43,7 @@ requires-dist = [
     { name = "langchain-text-splitters", specifier = ">=1.2.0" },
     { name = "langgraph-checkpoint-sqlite", specifier = ">=3.2.0" },
     { name = "pypdf", specifier = ">=7.4.2" },
+    { name = "requests", specifier = ">=2.34.2" },
     { name = "uvicorn", specifier = ">=0.57.0" },
 ]
 
