@@ -76,3 +76,8 @@ async def change_config(key:str , value:str):
 async def save_config():
     write_config(root_dir , agent_data)
     return "Persisted changes to disk"
+
+@app.post("/v1/add_to_rag")
+async def add_to_rag(filename:str , content:str):
+    agent.add_to_kb(doc_name=filename , doc_content=content)
+    return "Successfully added to RAG and reembedded"

@@ -89,7 +89,7 @@ def read_pdf_text(file:Path) -> str:
         return f"Failed at reading the file: {e}"
 @tool
 def add_to_knowledge_base(file_name:str , file_content:str):
-    """Use this tool to add content to the knowledge base it will be stored as Markdown and then reembedded into vector db and be available on next kb query eg query filename = "my_kb_addition" content="Hello world" important file extension will be added by the tool itself so filename="my_kb_addition.md" will produce a double extension wile  """
+    """Use this tool to add content to the knowledge base it will be stored as Markdown and then reembedded into vector db and be available on next kb query eg query filename = "my_kb_addition" content="Hello world" important file extension will be added by the tool itself so filename="my_kb_addition.md" will produce a double extension wile so be sure to pass a file name without extensions  """
     try:
         root_dir = os.path.dirname(os.path.abspath(__file__))[:-10]
         with open(root_dir + "kb_docs/agent_made/" + Path(file_name).name.removesuffix(".md") + ".md", "w") as file:            file.write(file_content)

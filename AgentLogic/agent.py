@@ -159,10 +159,9 @@ class Agent:
             result = list(checkpointer.list(None))
         return result
 
-    def add_to_kb(self, kb: str, doc_name: str, doc_content: str):
-        """Pass filename without extension it will automatically add .md and for kb parameter pass just a name of directory eg kb="my_kb" """
+    def add_to_kb(self, doc_name: str, doc_content: str):
         try:
-            with open(self.data.root_dir + "kb_docs/" + kb + "/" + doc_name + ".md", "w") as file:
+            with open(self.data.root_dir + "kb_docs/user_made/" + doc_name + ".md", "w") as file:
                 file.write(doc_content)
                 embed(self.data)
                 return "Successfully wrote to kb"
