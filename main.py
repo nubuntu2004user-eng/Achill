@@ -4,8 +4,8 @@ import os
 from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
+from fastapi.middleware.cors import CORSMiddleware
 
-from AgentLogic.AgentVars import AgentVars
 from AgentLogic.ConfigPersistence import load_config, write_config
 from AgentLogic.RAG import embed
 from AgentLogic.agent import Agent
@@ -15,7 +15,17 @@ root_dir = os.path.dirname(os.path.abspath(__file__)) + "/"
 agent_data = load_config(root_dir)
 agent = Agent(data= agent_data)
 app = FastAPI()
+origins = [
+    "http://localhost:8080",
+]
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 class ResumeRequest(BaseModel):
     decisions: list[dict]
